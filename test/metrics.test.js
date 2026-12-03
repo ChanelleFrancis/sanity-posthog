@@ -44,6 +44,7 @@ test('hasChanged ignores syncedAt', () => {
   const doc = { pageviews: 1, pageviewsPrevPeriod: 2, changePct: -50, periodEnd: 'd', syncedAt: 'x' }
   assert.equal(hasChanged(doc, { ...doc, syncedAt: 'y' }), false)
   assert.equal(hasChanged(doc, { ...doc, pageviews: 3 }), true)
+  assert.equal(hasChanged({ ...doc, dataAsOf: 't2' }, { ...doc, dataAsOf: 't1' }), true)
   assert.equal(hasChanged(doc, undefined), true)
 })
 

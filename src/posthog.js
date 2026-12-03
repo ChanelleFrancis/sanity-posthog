@@ -42,16 +42,16 @@ export async function sendBatch({ ingestHost, projectToken, events }) {
   })
 }
 
-// Run the pre-computed Endpoint and return its rows as plain objects.
+// Run the pre-computed Endpoint. Returns its rows as plain objects, plus PostHog's
+// last_refresh: when it last computed this result (null if not provided).
 export async function runEndpoint({ host, projectId, endpointName, personalApiKey }) {
   const url = `${host}/api/environments/${projectId}/endpoints/${endpointName}/run`
   const json = await postJson(url, {}, { Authorization: `Bearer ${personalApiKey}` })
-  return normalizeRows(json)
+  return { rows: normalizeRows(json), lastRefresh: json.last_refresh ?? null }
 }
 
-// The docs don't show the exact response shape of an Endpoint run, so accept
-// either { results: [{...}] } or { columns: [...], results: [[...]] }.
-// Anything else fails loudly instead of silently writing bad data.
+// Verified against a real run: { columns: [...], results: [[...]], last_refresh, hasMore, ... }.
+// Object rows are also accepted. Anything else fails loudly rather than writing bad data.
 export function normalizeRows(json) {
   const results = json?.results
   if (!Array.isArray(results)) {

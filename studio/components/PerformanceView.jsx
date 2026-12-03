@@ -20,7 +20,7 @@ export function PerformanceView({ documentId }) {
   if (state.error) return <Message tone="critical" text={`Couldn't load metrics: ${state.error.message}`} />
   if (!state.metrics) return <Message text="No metrics yet. They appear after the next daily sync from PostHog." />
 
-  const { pageviews, pageviewsPrevPeriod, changePct, periodEnd, syncedAt } = state.metrics
+  const { pageviews, pageviewsPrevPeriod, changePct, periodEnd, dataAsOf, syncedAt } = state.metrics
   const tone = changePct == null ? 'default' : changePct < 0 ? 'critical' : 'positive'
   const change = changePct == null ? 'No baseline' : `${changePct > 0 ? '+' : ''}${changePct}%`
 
@@ -39,7 +39,9 @@ export function PerformanceView({ documentId }) {
           </Card>
         </Grid>
         <Text size={1} muted>
-          Source: PostHog · Week ending {periodEnd} · Last synced {new Date(syncedAt).toLocaleString()}
+          Source: PostHog · Week ending {periodEnd}
+          {dataAsOf && ` · Data as of ${new Date(dataAsOf).toLocaleString()}`}
+          {' · '}Last synced {new Date(syncedAt).toLocaleString()}
         </Text>
       </Stack>
     </Box>

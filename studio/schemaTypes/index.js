@@ -23,6 +23,7 @@ const contentMetrics = defineType({
     defineField({ name: 'pageviewsPrevPeriod', title: 'Pageviews (previous 7 days)', type: 'number' }),
     defineField({ name: 'changePct', title: 'Change %', type: 'number' }),
     defineField({ name: 'periodEnd', title: 'Week ending', type: 'date' }),
+    defineField({ name: 'dataAsOf', title: 'Data as of (PostHog refresh)', type: 'datetime' }),
     defineField({ name: 'source', type: 'string' }),
     defineField({ name: 'syncedAt', title: 'Last synced', type: 'datetime' }),
   ],

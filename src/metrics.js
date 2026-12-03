@@ -1,6 +1,7 @@
 // Pure functions (no network) that turn Endpoint rows into Sanity documents.
 
-const METRIC_FIELDS = ['pageviews', 'pageviewsPrevPeriod', 'changePct', 'periodEnd']
+// dataAsOf is included so a new PostHog refresh is written even if the numbers match.
+const METRIC_FIELDS = ['pageviews', 'pageviewsPrevPeriod', 'changePct', 'periodEnd', 'dataAsOf']
 
 // The metrics doc for an article always has the same _id, so every sync
 // replaces it instead of creating a new one. The dot also makes it a "path" id.
@@ -38,7 +39,7 @@ export function daysBehind(periodEnd, now = new Date()) {
 // articles: [{ _id }] from Sanity; rows: [{ document_id, pageviews, pageviews_prev }] from PostHog.
 // Every article gets a doc (zero if PostHog had no events for it).
 // Rows for ids that aren't articles in Sanity are returned as `unmatched`.
-export function buildMetricsDocs({ articles, rows, periodEnd, syncedAt }) {
+export function buildMetricsDocs({ articles, rows, periodEnd, dataAsOf = null, syncedAt }) {
   const byId = new Map()
   for (const row of rows) {
     const id = publishedId(row.document_id)
@@ -60,6 +61,7 @@ export function buildMetricsDocs({ articles, rows, periodEnd, syncedAt }) {
       pageviewsPrevPeriod: m.pageviewsPrev,
       changePct: changePct(m.pageviews, m.pageviewsPrev),
       periodEnd,
+      dataAsOf, // when PostHog last computed these numbers
       source: 'posthog',
       syncedAt,
     }

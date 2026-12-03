@@ -20,9 +20,12 @@ The design, trade-offs and production plan are in the technical spec. This READM
 | `scripts/seed-sanity.js` | Creates 10 demo articles in Sanity |
 | `scripts/seed-posthog.js` | Sends ~3,800 synthetic pageviews over the last 14 days to PostHog |
 | `scripts/sync.js` | **The integration.** Runs the Endpoint, writes one `contentMetrics` doc per article |
+| `scripts/seed-posthog.js --days N` | Tops up only the last N days, e.g. before a demo (re-running the full seed would double-count) |
 | `scripts/report.js` | Prints what an editor would see, biggest drop first |
 | `src/` | Shared code: config, PostHog calls, Sanity client, metric logic |
 | `test/` | Offline tests for the metric logic (no credentials needed) |
+
+For the 5-minute review walkthrough, see [DEMO.md](DEMO.md).
 
 ## Prerequisites
 
@@ -104,7 +107,8 @@ One document per article, always with the same id, so each sync replaces it:
   "pageviews": 220,
   "pageviewsPrevPeriod": 400,
   "changePct": -45,
-  "periodEnd": "2026-12-03",
+  "periodEnd": "2026-12-02",
+  "dataAsOf": "2026-12-03T23:36:01Z",
   "source": "posthog",
   "syncedAt": "2026-12-03T10:00:00.000Z"
 }

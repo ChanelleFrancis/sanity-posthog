@@ -14,7 +14,7 @@ const env = requireEnv(
 )
 
 // 1. One call to PostHog: pre-computed pageviews per Sanity document.
-const rows = await runEndpoint({
+const { rows, lastRefresh } = await runEndpoint({
   host: env.POSTHOG_HOST,
   projectId: env.POSTHOG_PROJECT_ID,
   endpointName: env.POSTHOG_ENDPOINT_NAME,
@@ -39,7 +39,7 @@ if (behind > MAX_DAYS_BEHIND) {
 const client = sanityClient()
 const [articles, existing] = await Promise.all([
   client.fetch(`*[_type == "article" && !(_id in path("drafts.**"))]{ _id }`),
-  client.fetch(`*[_type == "contentMetrics"]{ _id, pageviews, pageviewsPrevPeriod, changePct, periodEnd }`),
+  client.fetch(`*[_type == "contentMetrics"]{ _id, pageviews, pageviewsPrevPeriod, changePct, periodEnd, dataAsOf }`),
 ])
 
 // 3. Build docs and keep only those whose numbers actually changed.
@@ -47,12 +47,14 @@ const { docs, unmatched } = buildMetricsDocs({
   articles,
   rows,
   periodEnd,
+  dataAsOf: lastRefresh,
   syncedAt: new Date().toISOString(),
 })
 const existingById = new Map(existing.map((doc) => [doc._id, doc]))
 const changed = docs.filter((doc) => hasChanged(doc, existingById.get(doc._id)))
 
-console.log(`Data covers the 7 days up to ${periodEnd} | PostHog rows: ${rows.length} | articles: ${articles.length} | changed: ${changed.length} | unchanged: ${docs.length - changed.length}`)
+console.log(`Data covers the 7 days up to ${periodEnd} (PostHog computed it ${lastRefresh ?? 'at an unknown time'})`)
+console.log(`PostHog rows: ${rows.length} | articles: ${articles.length} | changed: ${changed.length} | unchanged: ${docs.length - changed.length}`)
 if (unmatched.length) console.warn(`Ignored ${unmatched.length} ids not found as articles: ${unmatched.join(', ')}`)
 
 if (dryRun) {
