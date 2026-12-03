@@ -72,6 +72,26 @@ Run `npm run sync` again: it reports `changed: 0` because unchanged docs are ski
 > ignores `HTTPS_PROXY` unless you run with `NODE_USE_ENV_PROXY=1` (Node 22.21+), e.g.
 > `NODE_USE_ENV_PROXY=1 npm run sync`. On a normal machine you don't need this.
 
+## See it in Sanity Studio
+
+`studio/` is a small Studio for this project with:
+- **Articles**: each article has a **Performance** tab (pageviews, previous week, % change, week ending, last synced).
+- **Content performance**: every article's metrics, biggest drop first.
+
+The Performance tab reads the `contentMetrics` doc from Sanity; the browser never calls PostHog or sees its key.
+
+One-time setup: in [sanity.io/manage](https://www.sanity.io/manage) → your project → **API → CORS origins**,
+add `http://localhost:3333` with **Allow credentials** ticked.
+
+```bash
+cd studio
+npm install
+npm run dev
+```
+
+Open http://localhost:3333 and log in with your Sanity account. To get a shareable hosted link instead,
+run `npx sanity deploy` (needs a project admin login).
+
 ## What the sync writes
 
 One document per article, always with the same id, so each sync replaces it:
@@ -104,8 +124,8 @@ One document per article, always with the same id, so each sync replaces it:
 
 ## POC limits
 
-The sync runs by hand rather than as a scheduled Sanity Function, there's no Studio panel, and
-there's no logging or monitoring. The spec covers what production needs.
+The sync runs by hand rather than as a scheduled Sanity Function, the Studio is only for local
+viewing, and there's no logging or monitoring. The spec covers what production needs.
 
 ## Cleaning up
 
