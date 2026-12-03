@@ -1,0 +1,105 @@
+# Sanity × PostHog: article performance in Sanity (POC)
+
+Editors work in Sanity but can't see how their articles perform; that data lives in PostHog.
+This proof of concept syncs **pageviews per article** from PostHog into Sanity once a day,
+so performance sits next to the content.
+
+```
+Website ──pageviews tagged with sanity_document_id──▶ PostHog
+PostHog Endpoint (pre-computed daily) ──1 API call──▶ sync.js
+sync.js ──createOrReplace contentMetrics.<articleId>──▶ Sanity
+```
+
+The design, trade-offs and production plan are in the technical spec. This README only covers running the POC.
+
+## What's in here
+
+| Path | Purpose |
+|---|---|
+| `posthog/sanity_content_metrics.sql` | SQL for the PostHog Endpoint (pageviews last 7 days vs previous 7, per document) |
+| `scripts/seed-sanity.js` | Creates 10 demo articles in Sanity |
+| `scripts/seed-posthog.js` | Sends ~3,800 synthetic pageviews over the last 14 days to PostHog |
+| `scripts/sync.js` | **The integration.** Runs the Endpoint, writes one `contentMetrics` doc per article |
+| `scripts/report.js` | Prints what an editor would see, biggest drop first |
+| `src/` | Shared code: config, PostHog calls, Sanity client, metric logic |
+| `test/` | Offline tests for the metric logic (no credentials needed) |
+
+## Prerequisites
+
+- Node.js 22+
+- A Sanity project and dataset, with a robot token that has **Editor** (write) access
+- A free PostHog Cloud project (US region in these examples), with:
+  - the **project API key** (`phc_…`, public, only sends events)
+  - a **personal API key** (`phx_…`) with only the **`endpoint:read`** scope
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env   # then fill in the values; .env is git-ignored
+npm test               # optional: checks the metric logic offline
+```
+
+## Run the demo
+
+**1. Create demo content and traffic**
+
+```bash
+npm run seed:sanity
+npm run seed:posthog
+```
+
+Give PostHog a few minutes to ingest the events.
+
+**2. Create the PostHog Endpoint (one time, in the PostHog UI)**
+
+1. Open the SQL editor, paste `posthog/sanity_content_metrics.sql`, and run it to check you get one row per article.
+2. Save it as an **Endpoint** named `sanity_content_metrics`.
+3. Turn on **materialization** with a **1 day** refresh. Without this, every call runs the query live
+   under PostHog's standard API limits.
+
+**3. Sync and view**
+
+```bash
+npm run sync:dry   # shows what would be written, writes nothing
+npm run sync       # writes contentMetrics docs to Sanity
+npm run report     # the editor's view
+```
+
+Run `npm run sync` again: it reports `changed: 0` because unchanged docs are skipped.
+
+## What the sync writes
+
+One document per article, always with the same id, so each sync replaces it:
+
+```json
+{
+  "_id": "contentMetrics.article-demo-01",
+  "_type": "contentMetrics",
+  "article": { "_type": "reference", "_ref": "article-demo-01", "_weak": true },
+  "pageviews": 220,
+  "pageviewsPrevPeriod": 400,
+  "changePct": -45,
+  "periodEnd": "2026-12-03",
+  "source": "posthog",
+  "syncedAt": "2026-12-03T10:00:00.000Z"
+}
+```
+
+## Behaviour worth knowing
+
+- **One PostHog call per sync**, using the Endpoints API, not the ad-hoc Query API.
+- **Articles with no traffic** still get a doc with `0` pageviews.
+- **If the Endpoint returns no rows**, the sync stops and writes nothing; that usually means tracking broke.
+- **Errors:** a 429 or 5xx is retried once (honouring `Retry-After`); 401/403/404 stop with a hint.
+- **Metrics never touch the article itself**, so the sync doesn't trigger article webhooks or edit history.
+
+## POC limits
+
+The sync runs by hand rather than as a scheduled Sanity Function, there's no Studio panel, and
+there's no logging or monitoring. The spec covers what production needs.
+
+## Cleaning up
+
+Synthetic PostHog events carry `synthetic: true`. Demo Sanity docs have ids `article-demo-*`
+and `contentMetrics.article-demo-*`.

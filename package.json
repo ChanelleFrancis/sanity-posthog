@@ -1,0 +1,21 @@
+{
+  "name": "sanity-posthog",
+  "version": "0.1.0",
+  "private": true,
+  "description": "POC: sync per-article PostHog pageview metrics into Sanity",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "seed:sanity": "node --env-file=.env scripts/seed-sanity.js",
+    "seed:posthog": "node --env-file=.env scripts/seed-posthog.js",
+    "sync": "node --env-file=.env scripts/sync.js",
+    "sync:dry": "node --env-file=.env scripts/sync.js --dry-run",
+    "report": "node --env-file=.env scripts/report.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@sanity/client": "^8.17.0"
+  }
+}
