@@ -68,6 +68,10 @@ npm run report     # the editor's view
 
 Run `npm run sync` again: it reports `changed: 0` because unchanged docs are skipped.
 
+> **Behind a corporate or sandbox HTTPS proxy?** Node's built-in `fetch` (used for the PostHog calls)
+> ignores `HTTPS_PROXY` unless you run with `NODE_USE_ENV_PROXY=1` (Node 22.21+), e.g.
+> `NODE_USE_ENV_PROXY=1 npm run sync`. On a normal machine you don't need this.
+
 ## What the sync writes
 
 One document per article, always with the same id, so each sync replaces it:
