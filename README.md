@@ -89,6 +89,10 @@ One document per article, always with the same id, so each sync replaces it:
 ## Behaviour worth knowing
 
 - **One PostHog call per sync**, using the Endpoints API, not the ad-hoc Query API.
+- **Dates come from PostHog.** `periodEnd` is the last day PostHog counted at its last refresh, not the
+  day the sync ran, so the label is always accurate. The sync warns if that date is more than 2 days old.
+- **On demand:** `npm run sync` can be run at any time. It re-reads PostHog's latest pre-computed result,
+  so it won't show newer numbers than PostHog's last refresh.
 - **Articles with no traffic** still get a doc with `0` pageviews.
 - **If the Endpoint returns no rows**, the sync stops and writes nothing; that usually means tracking broke.
 - **Errors:** a 429 or 5xx is retried once (honouring `Retry-After`); 401/403/404 stop with a hint.

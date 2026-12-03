@@ -4,7 +4,9 @@
 import { requireEnv } from '../src/config.js'
 import { runEndpoint } from '../src/posthog.js'
 import { sanityClient } from '../src/sanity.js'
-import { buildMetricsDocs, hasChanged } from '../src/metrics.js'
+import { buildMetricsDocs, daysBehind, hasChanged, periodEndFromRows } from '../src/metrics.js'
+
+const MAX_DAYS_BEHIND = 2 // daily refresh => normally 1-2 days; more means PostHog's refresh is stuck
 
 const dryRun = process.argv.includes('--dry-run')
 const env = requireEnv(
@@ -26,6 +28,13 @@ if (rows.length === 0) {
   process.exit(1)
 }
 
+// Label data with the period PostHog computed, and warn (but still write) if it's stale.
+const periodEnd = periodEndFromRows(rows)
+const behind = daysBehind(periodEnd)
+if (behind > MAX_DAYS_BEHIND) {
+  console.warn(`Warning: PostHog data only covers up to ${periodEnd} (${behind} days ago). Is the Endpoint's materialization refreshing?`)
+}
+
 // 2. Read the published articles and their current metrics docs from Sanity.
 const client = sanityClient()
 const [articles, existing] = await Promise.all([
@@ -37,13 +46,13 @@ const [articles, existing] = await Promise.all([
 const { docs, unmatched } = buildMetricsDocs({
   articles,
   rows,
-  periodEnd: new Date().toISOString().slice(0, 10), // window ends at the start of today (UTC)
+  periodEnd,
   syncedAt: new Date().toISOString(),
 })
 const existingById = new Map(existing.map((doc) => [doc._id, doc]))
 const changed = docs.filter((doc) => hasChanged(doc, existingById.get(doc._id)))
 
-console.log(`PostHog rows: ${rows.length} | articles: ${articles.length} | changed: ${changed.length} | unchanged: ${docs.length - changed.length}`)
+console.log(`Data covers the 7 days up to ${periodEnd} | PostHog rows: ${rows.length} | articles: ${articles.length} | changed: ${changed.length} | unchanged: ${docs.length - changed.length}`)
 if (unmatched.length) console.warn(`Ignored ${unmatched.length} ids not found as articles: ${unmatched.join(', ')}`)
 
 if (dryRun) {
