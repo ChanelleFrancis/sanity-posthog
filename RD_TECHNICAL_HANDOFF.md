@@ -1,6 +1,6 @@
-# Sanity × PostHog: article performance in the Studio
+# R&D technical handoff: Sanity × PostHog article performance
 
-**Technical spec and R&D handoff** · The prototype works end to end; the sync runs by hand for now. · Customer setup: [PostHog setup guide](POSTHOG_SETUP.md)
+For the R&D engineers building the production integration. The prototype works end to end; the sync runs by hand for now. Customer setup: [PostHog setup guide](POSTHOG_SETUP.md).
 
 ---
 
