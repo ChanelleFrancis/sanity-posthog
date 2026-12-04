@@ -18,7 +18,7 @@ Then check:
 - [ ] `npm run sync` prints a "Data covers the 7 days up to …" line with **yesterday's** date
 - [ ] Studio runs at http://localhost:3333 and you're logged in
 - [ ] Tabs open: PostHog (Endpoint page), Studio, a terminal in the repo
-- [ ] Backup: screenshots of the Studio Performance tab and the terminal report, in case the network fails
+- [ ] Backup: screenshots of the Studio Performance tab and the Content performance list, in case the network fails
 
 ## Running order
 
@@ -86,4 +86,4 @@ on whether the Studio can trigger the Function, which is still open.
 | PostHog 401 | Key or scope | Switch to screenshots; "the key needs only `endpoint:read`" |
 | "Endpoint returned no rows" | No events in the last 14 days | "That's the safety check: it refuses to zero everything out." Show screenshots. |
 | Warning: data covers up to an older date | PostHog refresh behind | "That's the staleness warning working." Continue. |
-| Studio won't log in | CORS origin missing | Use the terminal report: `npm run report` |
+| Studio won't log in | CORS origin missing | Show the screenshots; the sync output in the terminal still proves the flow |

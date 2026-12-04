@@ -10,8 +10,7 @@
   "scripts": {
     "seed:sanity": "node --env-file=.env scripts/seed-sanity.js",
     "seed:posthog": "node --env-file=.env scripts/seed-posthog.js",
-    "sync": "node --env-file=.env scripts/sync.js",
-    "report": "node --env-file=.env scripts/report.js"
+    "sync": "node --env-file=.env scripts/sync.js"
   },
   "dependencies": {
     "@sanity/client": "^8.17.0"

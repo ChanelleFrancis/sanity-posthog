@@ -29,7 +29,6 @@ This README only covers running the prototype.
 | `scripts/seed-posthog.js` | Sends ~3,800 synthetic pageviews over the last 14 days to PostHog |
 | `scripts/sync.js` + `src/sync.js` | **The integration.** Runs the Endpoint, writes one `contentMetrics` doc per article |
 | `scripts/seed-posthog.js --days N` | Tops up only the last N days, e.g. before a demo (re-running the full seed would double-count) |
-| `scripts/report.js` | Prints what an editor would see, biggest drop first |
 | `src/` | Sync logic, PostHog calls, metric logic, plus env config, Sanity client and demo data |
 
 ## Prerequisites
@@ -69,7 +68,6 @@ Give PostHog a few minutes to ingest the events.
 
 ```bash
 npm run sync       # writes contentMetrics docs to Sanity
-npm run report     # the editor's view
 ```
 
 Run `npm run sync` again: it reports `changed: 0` because unchanged docs are skipped.
