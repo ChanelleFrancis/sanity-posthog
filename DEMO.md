@@ -4,11 +4,11 @@ Goal: show the full flow (PostHog → Sanity → editor) live, and make one desi
 
 ## The day before
 
-PostHog data was seeded for **19 Nov – 2 Dec 2026**. "Last 7 days" moves with the calendar, so top it up
+PostHog data was seeded for **19 Nov – 3 Dec 2026**. "Last 7 days" moves with the calendar, so top it up
 the **day before the review**:
 
 ```bash
-npm run seed:posthog -- --days N   # N = number of days since 3 Dec 2026
+npm run seed:posthog -- --days N   # N = number of days since 4 Dec 2026
 ```
 
 Numbers will differ a little from the ones below because days move between "last week" and "previous week".
