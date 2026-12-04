@@ -1,30 +1,23 @@
-# Proposal: PostHog performance data inside Sanity
+# Proposal: show PostHog data inside Sanity
 
-**To:** Product Lead, PostHog Integrations · **From:** Partner Solutions, Sanity
+**To:** [Product lead], PostHog · **From:** [Your name], Sanity
 
-Hi,
+Hi [name],
 
-You've already built half of a great Sanity integration: your Sanity source brings content into the PostHog warehouse. I'd like to propose the other half, which **brings performance back to the people who write the content.**
+I'd like to propose an integration that helps our shared customers' content teams see how their content performs, right where they write it.
 
-**The customer problem.** Content teams on Sanity decide what to update every day, but their traffic data sits in PostHog, keyed by URL and often owned by another team. So "which articles are losing readers?" rarely gets asked, let alone answered.
+**The customer problem.** Editors and marketers decide what to write and update in Sanity. Their traffic numbers live in PostHog, usually in reports built by another team and organized by web address rather than by article. So simple questions like "which of my articles are losing readers?" rarely get answered.
 
-**What we built.** A working prototype that shows each article's pageviews and week-over-week change in a **Performance** tab inside Sanity's editor. It's powered by **one pre-computed PostHog Endpoint, called once a day**. There are no ad-hoc queries, no raw-event exports and no personal data leaving PostHog.
+**What the integration does.** Each article in Sanity gets a **Performance** tab showing its views this week, last week, and the change. Editors also get a list of all articles ranked by change. The numbers update once a day from PostHog. Only page-level totals are shared; no visitor data leaves PostHog. We have a working prototype.
 
-**Why it's good for PostHog**
-- **A new audience.** Marketing and content teams start using PostHog data every day.
-- **Stickier accounts.** The integration only works when the site tags pageviews with the Sanity document ID, which deepens tracking.
-- **Distribution.** A listing in Sanity's plugin directory, plus co-marketing to Sanity's customer base.
-- **Cheap to serve.** One materialized Endpoint call per customer per day.
+**Why it matters to PostHog.** It puts PostHog data in front of content and marketing teams every day, a new audience for you. It costs very little to run, about one small request per customer per day. It also complements the Sanity connector you already offer, which brings content *into* PostHog. This brings performance back out.
 
-**Who builds what**
+**What each side builds**
+- **PostHog:** a ready-made report customers can switch on, and short setup docs.
+- **Sanity:** the Performance tab, the daily update, and listing the integration for Sanity customers.
+- **Together:** a pilot with a few shared customers and a joint launch.
 
-| PostHog | Sanity |
-|---|---|
-| A ready-made `sanity_content_metrics` Endpoint template, creatable via API at install | The scheduled Function and Studio plugin (reference build exists) |
-| Docs and snippet for tagging pageviews with `sanity_document_id` | Listing, launch content and co-marketing |
-| Generally available project secret keys for server-to-server access | Customer validation with 3–5 design partners |
+**Next step.** A 30-minute call to demo the prototype and agree on a short pilot with three shared customers.
 
-**Proposed next step.** A 30-minute call to walk through the demo and confirm two things: the Endpoints roadmap (beta today) and the API for creating Endpoints. If both look good, we'd run a four-week pilot with three shared customers.
-
-Thanks,
-Partner Solutions, Sanity
+Best,
+[Your name]
