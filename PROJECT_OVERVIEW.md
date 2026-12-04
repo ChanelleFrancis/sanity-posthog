@@ -1,4 +1,4 @@
-# Demo talking points
+# Project overview
 
 ## The problem
 
@@ -8,18 +8,23 @@
 
 ## How it works
 
-1. **The website tags each pageview** with the Sanity document ID. The site already loads the article from Sanity, so it has the ID. It's a one-time change to the article template. *(Show a `$pageview` event with `sanity_document_id` in PostHog.)*
-2. **A saved query in PostHog (an Endpoint)** counts pageviews per article: the last 7 days and the 7 days before. *(Show the Endpoint's SQL.)*
+1. **The website tags each pageview** with the Sanity document ID. The site already loads the article from Sanity, so it has the ID. It's a one-time change to the article template.
+
+   ![A $pageview event in PostHog with sanity_document_id](docs/posthog-pageview.png)
+2. **A saved query in PostHog (an Endpoint)** counts pageviews per article: the last 7 days and the 7 days before.
+
+   ![The sanity_content_metrics Endpoint in PostHog](docs/posthog-endpoint.png)
 3. **The sync makes one call** to that Endpoint for all articles, and writes one metrics document per article into Sanity. *(Run `npm run sync`.)*
    - The date comes from PostHog, so the numbers are always labeled correctly.
    - Articles with no traffic still get a record, showing 0.
    - If PostHog returns nothing, it writes nothing, so it can't wipe every article to zero.
-4. **Editors see it in the Studio:** a Performance tab on each article and a list ranked by biggest drop. *(Show both.)*
+4. **Editors see it in the Studio:** a Performance tab on each article and a list ranked by biggest drop.
    - The browser only reads Sanity. It never calls PostHog or sees a PostHog key.
+
+   ![The Performance tab in Sanity Studio](docs/studio-performance.png)
 5. **Running it again changes nothing.** Unchanged records are skipped, and metrics never sit on the article itself, so there's no edit history and no webhooks firing. *(Run `npm run sync` again: `changed: 0`.)*
 
 **If a sync fails:** the Performance tab shows a warning with the reason in plain words, for example "PostHog Endpoint was not found", and says the numbers are from the last successful sync. Editors never silently see stale numbers.
-*(Show the screenshot: [docs/sync-failed.png](docs/sync-failed.png).)*
 
 ![Performance tab after a failed sync](docs/sync-failed.png)
 

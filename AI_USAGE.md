@@ -5,7 +5,7 @@
 **What I used it for:**
 - **Research:** reading the PostHog and Sanity docs to find the right APIs, rate limits and key permissions.
 - **Building the POC:** writing the seed scripts, the sync and the Studio Performance tab.
-- **Writing:** first drafts of the spec, partner summary, setup guide and demo script, which I then edited.
+- **Writing:** first drafts of the spec, partner summary, setup guide and project overview, which I then edited.
 
 **Where I corrected it:**
 - It designed the sync around PostHog's Query API. I ruled that out, and we switched to Endpoints.

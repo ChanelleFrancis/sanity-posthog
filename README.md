@@ -6,7 +6,7 @@ Editors write in Sanity, but their traffic numbers live in PostHog. This prototy
 Website → PostHog → npm run sync → Sanity → Performance tab in the Studio
 ```
 
-**Other documents:** [Spec](SPEC.md) · [Partner summary](PARTNER_SUMMARY.md) · [AI usage](AI_USAGE.md) · [Demo script](DEMO.md) · [PostHog setup guide](POSTHOG_SETUP.md)
+**Other documents:** [Spec](SPEC.md) · [Partner summary](PARTNER_SUMMARY.md) · [AI usage](AI_USAGE.md) · [Project overview](PROJECT_OVERVIEW.md) · [PostHog setup guide](POSTHOG_SETUP.md)
 
 ## What you need
 
