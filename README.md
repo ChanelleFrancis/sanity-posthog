@@ -132,26 +132,24 @@ One document per article, always with the same id, so each sync replaces it:
 - **Errors:** a 429 or 5xx is retried once (honouring `Retry-After`); 401/403/404 stop with a hint.
 - **Metrics never touch the article itself**, so the sync doesn't trigger article webhooks or edit history.
 
-## Scope: what's built, what I cut, what's next
+## Scope: what's built and what's next
 
 **Built:** the full path from tagged pageviews to a Performance tab in the Studio. PostHog Endpoint, sync (with
 safety checks and skip-unchanged), Sanity metrics docs, Studio tab and ranked list, tests.
 
-**Cut, and why:**
-
-| Cut | What it is | Why cut |
-|---|---|---|
-| Deployed scheduled Function | Runs the sync automatically on the customer's schedule | The sync logic is built to move into a Function unchanged. Deploying adds org setup, not new evidence. |
-| Packaged plugin and settings screen | Installable Studio plugin where customers enter their PostHog details | Packaging, not new behaviour. The local Studio shows the same UI. |
-| Status document | Records each sync's result so the Studio can show "Last sync failed: 401, check the key" | Only needed once the sync runs unattended. In the POC, errors show in the terminal. |
-| "Needs attention" flag | Labels articles that cross a rule, e.g. down 30% with 100+ views | Every customer would want a different rule. The ranked list already puts drops first. |
-| Unique visitors | Counts people, not pageviews | Unconfirmed whether PostHog's Endpoint materialization supports unique counts (open question in the spec). |
-| Other content types | Performance tabs on posts, landing pages, docs, not just `article` | One type proves the flow. PostHog needs no change; only the plugin settings and the sync's query would. |
-
 **Next, in order:**
-1. Deploy the sync as a scheduled Function on a customer-like org and add the status doc.
-2. Package the Studio plugin with its settings screen.
+1. Deploy the sync as a scheduled Sanity Function on a customer-like org. The sync logic is built to move in unchanged.
+2. Package the Studio tab as an installable plugin with a settings screen for the customer's PostHog details.
 3. Confirm Endpoints' post-beta pricing with PostHog, then pilot with 3 customers.
+
+**Enhancements:**
+
+| Enhancement | What it adds | Why later |
+|---|---|---|
+| Status document | Records each sync's result so the Studio can show "Last sync failed: 401, check the key" | Needed once the sync runs unattended. In the POC, errors show in the terminal. |
+| "Needs attention" flag | Labels articles that cross a rule, e.g. down 30% with 100+ views | Each customer would want a different rule. The ranked list already puts drops first. |
+| Unique visitors | Counts people, not just pageviews | Needs confirmation that PostHog's Endpoint materialization supports unique counts |
+| Other content types | Performance tabs on posts, landing pages and docs, not just `article` | One type proves the flow. PostHog needs no change, only the plugin settings and the sync's query. |
 
 ## Cleaning up
 
