@@ -1,6 +1,6 @@
 # Sanity × PostHog: article performance in the Studio
 
-**Technical spec and R&D handoff** · The prototype works end to end; the sync runs by hand for now.
+**Technical spec and R&D handoff** · The prototype works end to end; the sync runs by hand for now. · Customer setup: [PostHog setup guide](POSTHOG_SETUP.md)
 
 ---
 
@@ -49,20 +49,7 @@ flowchart LR
 
 ## 4. Data model
 
-**In PostHog:** each pageview gets a `sanity_document_id` field. The customer's site already loads the article from Sanity, so it has the ID. They turn off automatic pageviews (`capture_pageview: false`) and send their own from the article template. In Next.js:
-
-```jsx
-'use client'
-export function TrackPageview({ documentId }) {
-  useEffect(() => {
-    posthog.capture('$pageview', documentId ? { sanity_document_id: documentId } : {})
-  }, [documentId])
-  return null
-}
-// in the article page: <TrackPageview documentId={article._id} />
-```
-
-Use the published ID, never `drafts.…`. Full steps: [setup guide](POSTHOG_SETUP.md).
+**In PostHog:** each pageview gets a `sanity_document_id` field. The customer's site already loads the article from Sanity, so it has the ID; their developer adds it to the pageview in the article template. Steps and a Next.js example: [PostHog setup guide](POSTHOG_SETUP.md).
 
 The saved query returns one row per article: pageviews for the last 7 days, the 7 days before, and the end date.
 
