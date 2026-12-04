@@ -142,7 +142,7 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 
 A plugin can't deploy a Function, so it's two steps, not one click.
 
-**First to drop:** the settings screen (hard-code the config instead).
+**First to drop if time is short:** the settings screen. Without it, the developer types the PostHog details into the code when they install it. It still works; it's just less convenient to change later.
 
 ## 9. Open questions
 
