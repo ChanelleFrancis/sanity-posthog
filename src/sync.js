@@ -7,7 +7,7 @@ import { buildMetricsDocs, daysBehind, hasChanged, periodEndFromRows } from './m
 const MAX_DAYS_BEHIND = 2 // daily refresh => normally 1-2 days; more means PostHog's refresh is stuck
 const BATCH_SIZE = 100 // docs per transaction, well under the 4 MB mutation limit
 
-export async function runSync({ posthog, client, dryRun = false, log = console }) {
+export async function runSync({ posthog, client, log = console }) {
   // 1. One call to PostHog: pre-computed pageviews per Sanity document.
   const { rows, lastRefresh } = await runEndpoint(posthog)
 
@@ -46,12 +46,10 @@ export async function runSync({ posthog, client, dryRun = false, log = console }
   if (unmatched.length) log.warn(`Ignored ${unmatched.length} ids not found as articles: ${unmatched.join(', ')}`)
 
   // 4. Write in batches; each batch is one transaction.
-  if (!dryRun) {
-    for (let i = 0; i < changed.length; i += BATCH_SIZE) {
-      const tx = client.transaction()
-      changed.slice(i, i + BATCH_SIZE).forEach((doc) => tx.createOrReplace(doc))
-      await tx.commit()
-    }
+  for (let i = 0; i < changed.length; i += BATCH_SIZE) {
+    const tx = client.transaction()
+    changed.slice(i, i + BATCH_SIZE).forEach((doc) => tx.createOrReplace(doc))
+    await tx.commit()
   }
-  return { periodEnd, changed, written: dryRun ? 0 : changed.length }
+  return { periodEnd, written: changed.length }
 }

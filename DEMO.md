@@ -15,7 +15,7 @@ Numbers will differ a little from the ones below because days move between "last
 The story is the same.
 
 Then check:
-- [ ] `npm run sync:dry` prints a "Data covers the 7 days up to …" line with **yesterday's** date
+- [ ] `npm run sync` prints a "Data covers the 7 days up to …" line with **yesterday's** date
 - [ ] Studio runs at http://localhost:3333 and you're logged in
 - [ ] Tabs open: PostHog (Endpoint page), Studio, a terminal in the repo
 - [ ] Backup: screenshots of the Studio Performance tab and the terminal report, in case the network fails

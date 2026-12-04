@@ -27,11 +27,10 @@ This README only covers running the prototype.
 | `posthog/sanity_content_metrics.sql` | SQL for the PostHog Endpoint (pageviews last 7 days vs previous 7, per document) |
 | `scripts/seed-sanity.js` | Creates 10 demo articles in Sanity |
 | `scripts/seed-posthog.js` | Sends ~3,800 synthetic pageviews over the last 14 days to PostHog |
-| `scripts/sync.js` + `src/sync.js` | **The integration.** Runs the Endpoint, writes one `contentMetrics` doc per article (`--dry-run` to preview) |
+| `scripts/sync.js` + `src/sync.js` | **The integration.** Runs the Endpoint, writes one `contentMetrics` doc per article |
 | `scripts/seed-posthog.js --days N` | Tops up only the last N days, e.g. before a demo (re-running the full seed would double-count) |
 | `scripts/report.js` | Prints what an editor would see, biggest drop first |
 | `src/` | Sync logic, PostHog calls, metric logic, plus env config, Sanity client and demo data |
-| `test/` | Offline tests for the metric logic (no credentials needed) |
 
 ## Prerequisites
 
@@ -46,7 +45,6 @@ This README only covers running the prototype.
 ```bash
 npm install
 cp .env.example .env   # then fill in the values; .env is git-ignored
-npm test               # optional: checks the metric logic offline
 ```
 
 ## Run the demo
@@ -70,7 +68,6 @@ Give PostHog a few minutes to ingest the events.
 **3. Sync and view**
 
 ```bash
-npm run sync:dry   # shows what would be written, writes nothing
 npm run sync       # writes contentMetrics docs to Sanity
 npm run report     # the editor's view
 ```
