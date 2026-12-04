@@ -106,32 +106,40 @@ Each run costs one PostHog call, one Function invocation and some Sanity API quo
 
 ## 8. Prototype vs. production
 
+**Built:** the full path, tagged pageviews to Studio tab, with tests.
+
 | Area | Prototype | Production |
 |---|---|---|
 | Runtime | `npm run sync` on demand; dependency-free logic | Scheduled Function per customer, own robot token; writes the status doc each run |
 | Studio | Local Performance tab and list | Installable plugin with a settings screen |
 | Content | `article`, 7 vs 7 days, <50k docs | Configurable types, datasets, locales and windows; paginate with `hasMore` |
 | Cleanup | Orphaned metrics remain | Delete orphans on sync |
-| Endpoint | Created by hand | Same, via Sanity's [setup guide](POSTHOG_SETUP.md); the first run's status appears in the plugin |
-| Later | | Refresh button (if the Studio can trigger the Function; unconfirmed); optional "needs attention" flag (possibly niche) |
+| Endpoint | Created by hand | Same, via the setup guide |
 
-**Who builds what.** **Sanity** builds and owns the Function, the plugin, the [PostHog setup guide](POSTHOG_SETUP.md) and support; customers create the Endpoint, so Sanity never holds a PostHog key that can change anything. **PostHog's one ask:** keep Endpoints supported after beta, with clear pricing. **The customer** tags pageviews.
+**Build next, in order:**
+1. Deploy the sync as a scheduled Function on a customer-like org, with the status doc so failures show in the Studio.
+2. Package the Studio tab as a plugin with a settings screen.
+3. Confirm Endpoints' post-beta pricing with PostHog, then pilot with 3 customers.
+
+**Enhancements:** Refresh button (see §9) · "needs attention" flag (rules vary per customer) · unique visitors (see §9) · other content types.
+
+**Who builds what.** **Sanity** builds and owns the Function, the plugin, the [setup guide](POSTHOG_SETUP.md) and support; customers create the Endpoint, so Sanity never holds a PostHog key that can change anything. **PostHog's one ask:** keep Endpoints supported after beta, with clear pricing. **The customer** tags pageviews.
 
 **Install (production).** Two parts, because a Studio plugin can't deploy a Function:
 1. **PostHog:** follow the setup guide (tag pageviews, create the Endpoint, create a read-only key).
 2. **Studio:** `npm install` the plugin, add it to `sanity.config.js`, fill in the settings screen.
 3. **CLI (org admin):** deploy the Blueprint with the chosen schedule, then `sanity functions env add` the PostHog key.
-4. **Check:** the plugin shows the status doc, e.g. "Last sync failed: 401, check the PostHog key". The Studio can't test PostHog itself: it never holds the key.
+4. **Check:** the plugin shows the status doc. The Studio can't test PostHog itself; it never holds the key.
 
-A developer task of about 30 minutes, not one click.
+About 30 minutes for a developer.
 
-**First to drop:** the settings screen (hard-code config) and the Refresh button.
+**First to drop:** the settings screen (hard-code config).
 
 ## 9. Open questions, risks and next validations
 
-1. **Endpoints are in beta** (free for now, pricing unknown). Confirm GA timeline and pricing with PostHog. Fallback: batch exports for warehouse customers.
+1. **Endpoints are in beta** (free, pricing unknown). Confirm GA and pricing. Fallback: batch exports for warehouse customers.
 2. **Setup friction:** measure how many installs stall at creating the Endpoint. If many, create it via API, which needs a broader key.
-3. **Build the Function** on a customer-like org: it's org-scoped (explicit robot token, project and dataset), the PostHog key is added after first deploy, and JS Functions aren't bundled. Confirm whether a Studio action can trigger it on demand (needed for the Refresh button).
+3. **The Function** is org-scoped (explicit robot token, project, dataset) and JS Functions aren't bundled. Can a Studio action trigger it on demand (Refresh button)?
 4. **Unique visitors:** bucketed materialization doesn't support unique counts; check standard materialization.
 5. **Validate with 3–5 customers:** right default window? Do editors act on it?
 

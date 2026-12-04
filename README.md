@@ -138,7 +138,8 @@ One document per article, always with the same id, so each sync replaces it:
 safety checks and skip-unchanged), Sanity metrics docs, Studio tab and ranked list, tests.
 
 **Next, in order:**
-1. Deploy the sync as a scheduled Sanity Function on a customer-like org. The sync logic is built to move in unchanged.
+1. Deploy the sync as a scheduled Sanity Function on a customer-like org, with a status document so failures show in the Studio
+   ("Last sync failed: 401, check the key"). The sync logic is built to move in unchanged.
 2. Package the Studio tab as an installable plugin with a settings screen for the customer's PostHog details.
 3. Confirm Endpoints' post-beta pricing with PostHog, then pilot with 3 customers.
 
@@ -146,7 +147,7 @@ safety checks and skip-unchanged), Sanity metrics docs, Studio tab and ranked li
 
 | Enhancement | What it adds | Why later |
 |---|---|---|
-| Status document | Records each sync's result so the Studio can show "Last sync failed: 401, check the key" | Needed once the sync runs unattended. In the POC, errors show in the terminal. |
+| Refresh button | Lets an editor trigger a sync from the Studio | Unconfirmed whether the Studio can trigger a Function on demand |
 | "Needs attention" flag | Labels articles that cross a rule, e.g. down 30% with 100+ views | Each customer would want a different rule. The ranked list already puts drops first. |
 | Unique visitors | Counts people, not just pageviews | Needs confirmation that PostHog's Endpoint materialization supports unique counts |
 | Other content types | Performance tabs on posts, landing pages and docs, not just `article` | One type proves the flow. PostHog needs no change, only the plugin settings and the sync's query. |
