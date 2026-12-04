@@ -148,7 +148,7 @@ A plugin can't deploy a Function, so it's two steps, not one click.
 2. **Setup effort:** do customers get stuck creating the saved query? If so, build the OAuth option above. Confirm with PostHog that OAuth apps can request `endpoint:write`.
 3. **Refresh button:** can the Studio start a Function on demand? Unconfirmed.
 4. **Unique visitors:** a heavier query; test it on a high-traffic site.
-5. **Test with 3–5 customers:** is 7 days the right window? Do editors act on it?
+5. **Test with customers:** does the 7-day window work for them? Does the sync cadence suit them? Do editors act on the numbers?
 
 **Flags for Sanity Product:**
 - Installing needs a plugin *and* a command-line deploy.
