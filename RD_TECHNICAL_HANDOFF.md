@@ -126,7 +126,7 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 3. Confirm pricing with PostHog.
 
 **Enhancements:**
-- **Create the Endpoint for the customer.** PostHog's API can create Endpoints, and its `endpoint:write` scope covers only Endpoints. Using PostHog's OAuth sign-in (which it recommends for apps other PostHog users install), the customer grants just that access, and setup becomes "connect PostHog".
+- **Create the Endpoint for the customer (look into it if customers want it).** There may be a way to create the Endpoint, with our query, using a token. PostHog's API can create Endpoints, and its `endpoint:write` permission covers only Endpoints, not the rest of the project. PostHog recommends OAuth sign-in for apps like this, so the customer would grant just that access. Decide based on customer feedback.
 - **Change the cadence from the plugin.** Today a Function's schedule is fixed at deploy.
 - A Refresh button, a "needs attention" flag, unique visitors, more content types.
 
@@ -135,19 +135,23 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 - **PostHog:** nothing required. One ask: keep Endpoints after beta, with clear pricing.
 - **Customer:** adds the article ID to their pageviews and creates the saved query from our guide.
 
-**Installing:**
+**Installing today:**
 1. Set up PostHog using the guide.
 2. Add the plugin to the Studio and fill in the settings.
 3. Deploy the Function from the command line and add the PostHog key.
 
-A plugin can't deploy a Function, so it's two steps, not one click.
+**Goal: the easiest possible install for customers.**
+1. The developer adds the plugin to the Studio. This is the only code step.
+2. Someone opens the plugin's settings screen and clicks **Connect PostHog**. The Endpoint is created for them (see Enhancements).
+3. They pick which document types get the Performance tab, and how often to sync.
+4. The first sync runs, and the numbers appear.
 
-**First to drop if time is short:** the settings screen. Without it, the developer types the PostHog details into the code when they install it. It still works; it's just less convenient to change later.
+The only change on their website is tagging pageviews with the document ID. To get here, Sanity would need to let a plugin set up and schedule a Function without the command line (see Flags for Sanity Product).
 
 ## 9. Open questions
 
 1. **Endpoints are in beta.** Free for now; pricing unknown. Confirm with PostHog.
-2. **Setup effort:** do customers get stuck creating the saved query? If so, build the OAuth option above. Confirm with PostHog that OAuth apps can request `endpoint:write`.
+2. **Creating the Endpoint for customers:** do customers find creating it by hand hard, and would they want us to do it? If so, look into creating it with a token (`endpoint:write`, through OAuth), and confirm with PostHog that this is allowed.
 3. **Refresh button:** can the Studio start a Function on demand? Unconfirmed.
 4. **Unique visitors:** a heavier query; test it on a high-traffic site.
 5. **Test with customers:** does the 7-day window work for them? Does the sync cadence suit them? Do editors act on the numbers?
