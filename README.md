@@ -1,89 +1,56 @@
-# Sanity × PostHog: article performance in Sanity (POC)
+# Sanity × PostHog: article performance in Sanity
 
-Editors work in Sanity but can't see how their articles perform; that data lives in PostHog.
-This proof of concept syncs **pageviews per article** from PostHog into Sanity,
-so performance sits next to the content.
+Editors write in Sanity, but their traffic numbers live in PostHog. This prototype copies **pageviews per article** from PostHog into Sanity, so each article shows how it's doing.
 
 ```
-Website ──pageviews tagged with sanity_document_id──▶ PostHog
-PostHog Endpoint ──1 API call──▶ sync (npm run sync)
-sync ──createOrReplace contentMetrics.<articleId>──▶ Sanity ──▶ Studio Performance tab
+Website → PostHog → npm run sync → Sanity → Performance tab in the Studio
 ```
 
-| Deliverable | File |
-|---|---|
-| Technical spec and R&D handoff | [SPEC.md](SPEC.md) |
-| Partner-facing summary | [PARTNER_SUMMARY.md](PARTNER_SUMMARY.md) |
-| AI usage note | [AI_USAGE.md](AI_USAGE.md) (full log: [AI_USAGE_LOG.md](AI_USAGE_LOG.md)) |
-| 5-minute demo script | [DEMO.md](DEMO.md) |
-| PostHog setup guide for customers | [POSTHOG_SETUP.md](POSTHOG_SETUP.md) |
+**Other documents:** [Spec](SPEC.md) · [Partner summary](PARTNER_SUMMARY.md) · [AI usage](AI_USAGE.md) · [Demo script](DEMO.md) · [PostHog setup guide](POSTHOG_SETUP.md)
 
-This README only covers running the prototype.
-
-## What's in here
-
-| Path | Purpose |
-|---|---|
-| `posthog/sanity_content_metrics.sql` | SQL for the PostHog Endpoint (pageviews last 7 days vs previous 7, per document) |
-| `scripts/seed-sanity.js` | Creates 10 demo articles in Sanity |
-| `scripts/seed-posthog.js` | Sends ~3,800 synthetic pageviews over the last 14 days to PostHog |
-| `scripts/sync.js` + `src/sync.js` | **The integration.** Runs the Endpoint, writes one `contentMetrics` doc per article |
-| `scripts/seed-posthog.js --days N` | Tops up only the last N days, e.g. before a demo (re-running the full seed would double-count) |
-| `src/` | Sync logic, PostHog calls, metric logic, plus env config, Sanity client and demo data |
-
-## Prerequisites
+## What you need
 
 - Node.js 22+
-- A Sanity project and dataset, with a robot token that has **Editor** (write) access
-- A free PostHog Cloud project (US region in these examples), with:
-  - the **project API key** (`phc_…`, public, only sends events)
-  - a **personal API key** (`phx_…`) with only the **`endpoint:read`** scope
+- A Sanity project with an **Editor** token
+- A free PostHog project with:
+  - the public project key (`phc_…`)
+  - a personal API key (`phx_…`) with only the **Endpoint: Read** permission
 
-## Setup
+## Run it
+
+**1. Install and add your keys**
 
 ```bash
 npm install
-cp .env.example .env   # then fill in the values; .env is git-ignored
+cp .env.example .env
 ```
 
-## Run the demo
+Fill in `.env`. It's git-ignored.
 
-**1. Create demo content and traffic**
+**2. Add demo articles and fake traffic**
 
 ```bash
 npm run seed:sanity
 npm run seed:posthog
 ```
 
-Give PostHog a few minutes to ingest the events.
+Wait a few minutes for PostHog to process the events.
 
-**2. Create the PostHog Endpoint (one time, in the PostHog UI)**
+**3. Create the PostHog Endpoint (once)**
 
-1. Open the SQL editor, paste `posthog/sanity_content_metrics.sql`, and run it to check you get one row per article.
-2. Save it as an **Endpoint** named `sanity_content_metrics`.
+In PostHog's SQL editor, paste [`posthog/sanity_content_metrics.sql`](posthog/sanity_content_metrics.sql) and save it as an **Endpoint** named `sanity_content_metrics`.
 
-**3. Sync and view**
+**4. Sync**
 
 ```bash
-npm run sync       # writes contentMetrics docs to Sanity
+npm run sync
 ```
 
-Run `npm run sync` again: it reports `changed: 0` because unchanged docs are skipped.
+This writes one metrics document per article into Sanity. Run it again and it reports `changed: 0`, because nothing changed.
 
-> **Behind a corporate or sandbox HTTPS proxy?** Node's built-in `fetch` (used for the PostHog calls)
-> ignores `HTTPS_PROXY` unless you run with `NODE_USE_ENV_PROXY=1` (Node 22.21+), e.g.
-> `NODE_USE_ENV_PROXY=1 npm run sync`. On a normal machine you don't need this.
+**5. Open the Studio**
 
-## See it in Sanity Studio
-
-`studio/` is a small Studio for this project with:
-- **Articles**: each article has a **Performance** tab (pageviews, previous week, % change, week ending, last synced).
-- **Content performance**: every article's metrics, biggest drop first.
-
-The Performance tab reads the `contentMetrics` doc from Sanity; the browser never calls PostHog or sees its key.
-
-One-time setup: in [sanity.io/manage](https://www.sanity.io/manage) → your project → **API → CORS origins**,
-add `http://localhost:3333` with **Allow credentials** ticked.
+First, in [sanity.io/manage](https://www.sanity.io/manage) → **API → CORS origins**, add `http://localhost:3333` with **Allow credentials** ticked. Then:
 
 ```bash
 cd studio
@@ -91,60 +58,18 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3333 and log in with your Sanity account. To get a shareable hosted link instead,
-run `npx sanity deploy` (needs a project admin login).
+Open http://localhost:3333. Each article has a **Performance** tab, and **Content performance** lists all articles, biggest drop first.
 
-## What the sync writes
+> Running behind a proxy? Use `NODE_USE_ENV_PROXY=1 npm run sync`. You don't need this on a normal machine.
 
-One document per article, always with the same id, so each sync replaces it:
+## What's next
 
-```json
-{
-  "_id": "contentMetrics.article-demo-01",
-  "_type": "contentMetrics",
-  "article": { "_type": "reference", "_ref": "article-demo-01", "_weak": true },
-  "pageviews": 220,
-  "pageviewsPrevPeriod": 400,
-  "changePct": -45,
-  "periodEnd": "2026-12-02",
-  "dataAsOf": "2026-12-03T23:36:01Z",
-  "source": "posthog",
-  "syncedAt": "2026-12-03T10:00:00.000Z"
-}
-```
+1. Run the sync automatically as a scheduled Sanity Function, and show failed syncs in the Studio.
+2. Turn the Studio tab into an installable plugin with a settings screen.
+3. Confirm pricing with PostHog, then pilot with 3 customers.
 
-## Behaviour worth knowing
-
-- **One PostHog call per sync**, using the Endpoints API, not the ad-hoc Query API.
-- **Dates come from PostHog.** `periodEnd` is the last day PostHog counted, not the
-  day the sync ran, so the label is always accurate. The sync warns if that date is more than 2 days old.
-- **On demand:** `npm run sync` can be run at any time.
-- **Articles with no traffic** still get a doc with `0` pageviews.
-- **If the Endpoint returns no rows**, the sync stops and writes nothing; that usually means tracking broke.
-- **Errors:** a 429 or 5xx is retried once (honouring `Retry-After`); 401/403/404 stop with a hint.
-- **Metrics never touch the article itself**, so the sync doesn't trigger article webhooks or edit history.
-
-## Scope: what's built and what's next
-
-**Built:** the full path from tagged pageviews to a Performance tab in the Studio. PostHog Endpoint, sync (with
-safety checks and skip-unchanged), Sanity metrics docs, Studio tab and ranked list.
-
-**Next, in order:**
-1. Deploy the sync as a scheduled Sanity Function on a customer-like org, with a status document so failures show in the Studio
-   ("Last sync failed: 401, check the key"). The sync logic is built to move in unchanged.
-2. Package the Studio tab as an installable plugin with a settings screen for the customer's PostHog details.
-3. Confirm Endpoints' post-beta pricing with PostHog, then pilot with 3 customers.
-
-**Enhancements:**
-
-| Enhancement | What it adds | Why later |
-|---|---|---|
-| Refresh button | Lets an editor trigger a sync from the Studio | Unconfirmed whether the Studio can trigger a Function on demand |
-| "Needs attention" flag | Labels articles that cross a rule, e.g. down 30% with 100+ views | Each customer would want a different rule. The ranked list already puts drops first. |
-| Unique visitors | Counts people, not just pageviews | A heavier query; needs checking on a high-traffic site |
-| Other content types | Performance tabs on posts, landing pages and docs, not just `article` | One type proves the flow. PostHog needs no change, only the plugin settings and the sync's query. |
+**Enhancements:** a Refresh button, a "needs attention" flag, unique visitors, and support for content types besides `article`. See the [spec](SPEC.md) for details.
 
 ## Cleaning up
 
-Synthetic PostHog events carry `synthetic: true`. Demo Sanity docs have ids `article-demo-*`
-and `contentMetrics.article-demo-*`.
+Fake PostHog events have `synthetic: true`. Demo Sanity documents start with `article-demo-` or `contentMetrics.article-demo-`.

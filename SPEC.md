@@ -1,149 +1,151 @@
 # Sanity × PostHog: article performance in the Studio
 
-**Technical spec and R&D handoff** · Status: working prototype; the sync runs on demand, scheduling is specified below · Demo: [DEMO.md](DEMO.md)
+**Technical spec and R&D handoff** · The prototype works end to end; the sync runs by hand for now.
 
 ---
 
-## 1. Problem and why it's worth building
+## 1. The problem
 
-**Who:** editors and content marketers on Sanity projects that publish web content and use PostHog.
+**Who:** editors and content marketers on Sanity sites that use PostHog.
 
-**Today:** editors decide what to update in Sanity, but traffic data lives in PostHog, keyed by URL and often owned by another team. "Which articles are losing traffic?" means a context switch and often a request to an analyst.
+**Today:** editors decide what to update in Sanity, but traffic numbers live in PostHog. They're organized by URL, not by article, and often owned by another team. "Which articles are losing traffic?" usually means asking an analyst.
 
-**With this integration:** each article gets a **Performance** tab in the Studio showing pageviews, the previous period and the % change. A **Content performance** list ranks all articles by change.
+**With this integration:** every article gets a **Performance** tab showing this week's pageviews, last week's and the % change. A **Content performance** list ranks all articles, biggest drop first.
 
-**Why this one:** **reach**, because almost every Sanity customer with a website has this problem. **A real gap**: PostHog's [Sanity source](https://posthog.com/docs/data-pipelines/sources/sanity) imports content into PostHog, but nothing brings performance back to editors. **Low adoption cost**: one extra property on pageviews customers already send.
+**Why build it:**
+- **Many customers have this problem:** almost every Sanity customer with a website.
+- **Nobody solves it yet:** PostHog's [Sanity source](https://posthog.com/docs/data-pipelines/sources/sanity) pulls content *into* PostHog. Nothing sends performance back to editors.
+- **Easy to adopt:** customers add one field to the pageviews they already send.
+- **Good for PostHog:** editors rely on it daily, so PostHog is harder to replace.
 
-**Considered and dropped:** Google Search Console, because there was no real site with its data to demo honestly. PostHog has a free tier and accepts test traffic.
+**Considered instead:** Google Search Console. Dropped because there was no real site data to demo with.
 
-**Why PostHog would want it:** retention (editors depend on the tab daily, so PostHog is harder to replace), a repeatable paid workload for Endpoints once out of beta, and PostHog data in front of content teams. It adds no new events, so the value to PostHog is retention and reach, not usage revenue.
+**How we'd know it works:** editors open the tab weekly, and fix dropping articles sooner.
 
-**Success:** editors opening the tab weekly, and a shorter time from traffic drop to article edit.
-
-## 2. Architecture and data flow
+## 2. How it works
 
 ```mermaid
 flowchart LR
-  W["Website<br/>$pageview + sanity_document_id"] --> P["PostHog Endpoint<br/>saved query"]
-  P -- "1 API call per run" --> F["Scheduled Sanity Function<br/>customer-set schedule"]
-  F -- "changed docs only" --> S[("Sanity dataset<br/>1 contentMetrics doc per article")]
-  S --> E["Studio<br/>Performance tab + list"]
+  W["Website<br/>pageviews + article ID"] --> P["PostHog<br/>saved query"]
+  P -- "1 call per run" --> F["Sanity Function<br/>runs on a schedule"]
+  F --> S[("Sanity<br/>1 metrics doc per article")]
+  S --> E["Studio<br/>Performance tab"]
 ```
 
-**Pattern: a scheduled sync of aggregates, not live calls from the Studio.** Live calls would cost a PostHog request per article view, share the customer's rate limits and put a key in the browser. The sync makes one call per run and keeps the key server-side.
+**We copy the numbers on a schedule instead of asking PostHog live.** Asking live would mean one PostHog call every time an editor opens an article, and a PostHog key in the browser. A scheduled copy makes one call per run and keeps the key on the server.
 
-**Schedule: set per customer at install.** Daily by default, in the customer's timezone (Blueprints support `timezone`). Two things bound the choice:
+**Schedule:** each customer picks it. Daily by default. How often it can run depends on their Sanity plan: daily on Free, hourly on Growth, every minute on Enterprise. Our numbers use whole days, so running more than daily needs a different query.
 
-| Constraint | Effect |
-|---|---|
-| Sanity plan | Scheduled Functions run at most daily (Free), hourly (Growth), every minute (Enterprise) |
-| Metric window | Whole-day windows (the POC) change once a day. Sub-daily schedules need a rolling 7×24h window. |
+## 3. APIs
 
-Each run costs one PostHog call, one Function invocation and some Sanity API quota. Changing the schedule means redeploying.
-
-## 3. APIs used and why
-
-| API | Used for | Why |
+| API | What for | Why |
 |---|---|---|
-| **PostHog Endpoints** `POST /api/environments/{id}/endpoints/{name}/run` | Read per-article pageviews | A saved query the customer owns and can inspect in PostHog. One call returns every article, and the key needs only `endpoint:read`. *Rejected:* the Query API (PostHog calls it "not an export mechanism", and it needs a broader key), batch exports (warehouse targets only) and webhooks (one call per event). |
-| **PostHog capture** `POST /batch/` | Demo traffic only | Accepts back-dated events (`historical_migration`) |
-| **Sanity Mutations** | Write metrics docs | Transactions of 100, well under 4 MB per request |
-| **Sanity GROQ** | Read articles and existing metrics | Zero-fill articles, skip unchanged docs |
-| **Scheduled Functions + Blueprints** | Run the sync (production) | Nothing for the customer to host; the Blueprint manages the robot token |
+| **PostHog Endpoints** | Get pageviews per article | A saved query the customer can see in PostHog. One call returns every article. The key can only read this query. |
+| **Sanity Mutations** | Write the metrics docs | 100 docs per transaction |
+| **Sanity GROQ** | Read articles and current metrics | To fill in articles with no traffic and skip unchanged docs |
+| **Sanity scheduled Functions** | Run the sync in production | Nothing for the customer to host |
+
+**Not used:** PostHog's Query API (PostHog says it's "not an export mechanism", and it needs a broader key), batch exports (only write to data warehouses) and webhooks (one call per pageview).
 
 ## 4. Data model
 
-**PostHog:** the customer adds `sanity_document_id` to `$pageview`. The Endpoint returns one row per document: `document_id, pageviews (last 7 whole days), pageviews_prev (7 days before), period_end`.
+**In PostHog:** each pageview gets a `sanity_document_id` field. The saved query returns one row per article: pageviews for the last 7 days, the 7 days before, and the end date.
 
-**Sanity:** one document per article, with a deterministic ID, replaced on each sync:
+**In Sanity:** one metrics document per article. Its ID is built from the article's ID, so each sync replaces it instead of adding new ones:
 
 ```json
 {
-  "_id": "contentMetrics.article-123", "_type": "contentMetrics",
-  "article": { "_type": "reference", "_ref": "article-123", "_weak": true },
+  "_id": "contentMetrics.article-123",
+  "article": { "_ref": "article-123", "_weak": true },
   "pageviews": 220, "pageviewsPrevPeriod": 400, "changePct": -45,
-  "periodEnd": "2026-12-02", "dataAsOf": "2026-12-03T23:36:01Z",
-  "source": "posthog", "syncedAt": "2026-12-04T06:00:02Z"
+  "periodEnd": "2026-12-02", "syncedAt": "2026-12-04T06:00:02Z"
 }
 ```
 
-- **Separate from the article:** no edits, history entries or webhook triggers on content.
-- **One doc per article, not per day:** the count can't exceed the article count (Free plan: 10,000 docs). Trends stay in PostHog.
-- **Weak reference:** deleting an article is never blocked.
-- **Two private singletons** (dot IDs): `posthogPerformance.settings` (region, project, Endpoint name; never the key) and `posthogPerformance.status` (last run, result, error).
-- **Dates come from PostHog,** so a sync on any schedule can't mislabel the data.
+- **Kept separate from the article,** so syncing never edits content or triggers publish webhooks.
+- **One doc per article, not per day,** so the count stays small (the Free plan allows 10,000 docs).
+- **A weak reference,** so deleting an article is never blocked.
+- **The date comes from PostHog,** not the sync, so it's always labeled correctly.
 
-## 5. Authentication and identity
+## 5. Keys and identity
 
-| Credential | Lives in | Access |
+| Key | Where it lives | What it can do |
 |---|---|---|
-| PostHog personal API key (`phx_`) | Function env var (`sanity functions env add`); POC: `.env` | `endpoint:read`, one project |
-| Sanity robot token | Created by the Blueprint at deploy; POC: project token in `.env` | Editor |
-| PostHog project token (`phc_`) | Customer's website, already there | Public, capture only |
+| PostHog personal key (`phx_`) | The Function's settings (prototype: `.env`) | Read this one query |
+| Sanity token | Created when the Function is deployed (prototype: `.env`) | Write to the project |
+| PostHog project key (`phc_`) | Customer's website, already there | Send events only; it's public |
 
-**Identity mapping** uses the document ID, not the URL: slugs change and locales multiply URLs. `drafts.` prefixes are stripped. A URL-to-slug fallback is possible but needs per-customer rules and loses history on slug changes.
+**Matching records:** we match on the Sanity document ID, not the URL. URLs change and one article can have several; the ID never changes. Draft IDs are merged into the published article.
 
-## 6. Failure modes, limits and caching
+## 6. When things go wrong
 
-| Situation | Behavior |
+| Situation | What happens |
 |---|---|
-| Endpoint returns 0 rows | Write nothing. Tracking probably broke; don't zero every article. |
-| PostHog 429 / 5xx | Retry once honoring `Retry-After`, then fail. The next run recovers. |
-| 401 / 403 / 404 | Fail with a hint (key, scope, Endpoint name) |
-| `period_end` over 2 days old | Warn; write, labeled with the real date |
-| Article with no events | Doc with 0 and `changePct: null` |
-| Re-run | Idempotent; unchanged docs are skipped |
+| PostHog returns nothing | Write nothing. Tracking is probably broken; don't wipe every article to 0. |
+| PostHog busy (429 / 5xx) | Retry once, then stop. The next run catches up. |
+| Wrong key or name (401 / 403 / 404) | Stop with a hint about what to check |
+| Data is more than 2 days old | Warn, and still write it with its real date |
+| Article has no traffic | Show 0, with no % change |
+| Sync runs twice | Nothing changes; unchanged docs are skipped |
 
-**Caching:** none needed. Each run is one query, far inside PostHog's API limits (240/min); the Studio reads only Sanity. **Limits:** our query caps at 50k rows (`hasMore` flags more) · Sanity 25 mutations/s · Function timeout up to 60s.
+**Limits:** one PostHog call per run is far inside its limit of 240 a minute. Sanity allows 25 writes a second. No caching is needed: the Studio only reads Sanity.
 
 ## 7. Security and privacy
 
-- **No personal data reaches Sanity:** only per-document counts. Visitor IDs, IPs and person properties stay in PostHog.
-- **Metrics aren't public:** IDs containing a dot [need auth to read](https://www.sanity.io/docs/content-lake/ids), even in a public dataset.
-- **No secrets in the browser or repo:** the Studio reads only Sanity; `.env` is git-ignored.
-- **Leak points:** (1) the robot token can write *all* documents; narrowing it needs custom roles (Enterprise only). (2) A personal PostHog key dies with its owner's account; move to project secret keys (beta) at GA. (3) PostHog's Sanity source copies drafts and release versions into PostHog, exposing embargoed content to PostHog users.
+- **No personal data reaches Sanity:** only page counts. Visitor details stay in PostHog.
+- **Metrics aren't public:** IDs with a dot [need a login to read](https://www.sanity.io/docs/content-lake/ids).
+- **No keys in the browser or repo.**
+- **Risks:**
+  1. The Sanity token can write *every* document. Limiting it needs custom roles (Enterprise only).
+  2. The PostHog key belongs to one person and stops working if they leave.
+  3. PostHog's Sanity source copies unpublished drafts into PostHog, where anyone with PostHog access can see them.
 
 ## 8. Prototype vs. production
 
-**Built:** the full path, tagged pageviews to Studio tab.
+**Built:** the full path, from tagged pageviews to the Performance tab.
 
-| Area | Prototype | Production |
+| | Prototype | Production |
 |---|---|---|
-| Runtime | `npm run sync` on demand; dependency-free logic | Scheduled Function per customer, own robot token; writes the status doc each run |
-| Studio | Local Performance tab and list | Installable plugin with a settings screen |
-| Content | `article`, 7 vs 7 days, <50k docs | Configurable types, datasets, locales and windows; paginate with `hasMore` |
-| Cleanup | Orphaned metrics remain | Delete orphans on sync |
-| Endpoint | Created by hand | Same, via the setup guide |
+| Sync | Run by hand (`npm run sync`) | Scheduled Sanity Function |
+| Studio | Local Performance tab | Installable plugin with a settings screen |
+| Content | `article` only | Any content type |
+| Failures | Shown in the terminal | Shown in the Studio ("Last sync failed: check the key") |
 
-**Build next, in order:**
-1. Deploy the sync as a scheduled Function on a customer-like org, with the status doc so failures show in the Studio.
-2. Package the Studio tab as a plugin with a settings screen.
-3. Confirm Endpoints' post-beta pricing with PostHog, then pilot with 3 customers.
+**Build next:**
+1. Deploy the sync as a scheduled Function, and save each run's result so the Studio can show failures.
+2. Turn the Studio tab into a plugin with a settings screen.
+3. Confirm pricing with PostHog, then pilot with 3 customers.
 
-**Enhancements:** Refresh button (see §9) · "needs attention" flag (rules vary per customer) · unique visitors (see §9) · other content types.
+**Enhancements:** a Refresh button, a "needs attention" flag, unique visitors, more content types.
 
-**Who builds what.** **Sanity** builds and owns the Function, the plugin, the [setup guide](POSTHOG_SETUP.md) and support; customers create the Endpoint, so Sanity never holds a PostHog key that can change anything. **PostHog's one ask:** keep Endpoints supported after beta, with clear pricing. **The customer** tags pageviews.
+**Who builds what:**
+- **Sanity:** the Function, the plugin, a [PostHog setup guide](POSTHOG_SETUP.md) and support.
+- **PostHog:** nothing required. One ask: keep Endpoints after beta, with clear pricing.
+- **Customer:** adds the article ID to their pageviews and creates the saved query from our guide.
 
-**Install (production).** Two parts, because a Studio plugin can't deploy a Function:
-1. **PostHog:** follow the setup guide (tag pageviews, create the Endpoint, create a read-only key).
-2. **Studio:** `npm install` the plugin, add it to `sanity.config.js`, fill in the settings screen.
-3. **CLI (org admin):** deploy the Blueprint with the chosen schedule, then `sanity functions env add` the PostHog key.
-4. **Check:** the plugin shows the status doc. The Studio can't test PostHog itself; it never holds the key.
+**Installing (about 30 minutes for a developer):**
+1. Set up PostHog using the guide.
+2. Add the plugin to the Studio and fill in the settings.
+3. Deploy the Function from the command line and add the PostHog key.
 
-About 30 minutes for a developer.
+A plugin can't deploy a Function, so it's two steps, not one click.
 
-**First to drop:** the settings screen (hard-code config).
+**First to drop:** the settings screen (hard-code the config instead).
 
-## 9. Open questions, risks and next validations
+## 9. Open questions
 
-1. **Endpoints are in beta** (free, pricing unknown). Confirm GA and pricing. Fallback: batch exports for warehouse customers.
-2. **Setup friction:** measure how many installs stall at creating the Endpoint. If many, create it via API, which needs a broader key.
-3. **The Function** is org-scoped (explicit robot token, project, dataset) and JS Functions aren't bundled. Can a Studio action trigger it on demand (Refresh button)?
-4. **Unique visitors:** a heavier query; check run time on a high-traffic site.
-5. **Validate with 3–5 customers:** right default window? Do editors act on it?
+1. **Endpoints are in beta.** Free for now; pricing unknown. Confirm with PostHog.
+2. **Setup effort:** do customers get stuck creating the saved query?
+3. **Refresh button:** can the Studio start a Function on demand? Unconfirmed.
+4. **Unique visitors:** a heavier query; test it on a high-traffic site.
+5. **Test with 3–5 customers:** is 7 days the right window? Do editors act on it?
 
-**Flags for Sanity Product:** install needs a plugin *and* a CLI deploy · scheduled Functions are org-scoped, so deploys need org admin · env vars can only be set after first deploy · schedules are fixed at deploy, so a plugin can't change them at runtime · least-privilege tokens are Enterprise-only.
+**Flags for Sanity Product:**
+- Installing needs a plugin *and* a command-line deploy.
+- Scheduled Functions need an org admin to deploy.
+- Function keys can only be added after the first deploy.
+- Limited-access tokens are Enterprise-only.
 
 ---
 
-**Docs:** PostHog [Endpoints](https://posthog.com/docs/endpoints), [queries](https://posthog.com/docs/api/queries), [capture](https://posthog.com/docs/api/capture), [batch exports](https://posthog.com/docs/data-pipelines/batch-exports), [Sanity source](https://posthog.com/docs/data-pipelines/sources/sanity). Sanity [Functions](https://www.sanity.io/docs/compute-and-ai/functions-introduction), [scheduled Functions](https://www.sanity.io/docs/functions/scheduled-function-quickstart), [env vars](https://www.sanity.io/docs/functions/function-env-vars), [robot tokens](https://www.sanity.io/docs/functions/robot-tokens-with-functions), [limits](https://www.sanity.io/docs/content-lake/technical-limits), [IDs](https://www.sanity.io/docs/content-lake/ids), [roles](https://www.sanity.io/docs/user-guides/roles).
+**Docs:** PostHog [Endpoints](https://posthog.com/docs/endpoints), [queries](https://posthog.com/docs/api/queries), [batch exports](https://posthog.com/docs/data-pipelines/batch-exports), [Sanity source](https://posthog.com/docs/data-pipelines/sources/sanity). Sanity [Functions](https://www.sanity.io/docs/compute-and-ai/functions-introduction), [scheduled Functions](https://www.sanity.io/docs/functions/scheduled-function-quickstart), [env vars](https://www.sanity.io/docs/functions/function-env-vars), [limits](https://www.sanity.io/docs/content-lake/technical-limits), [IDs](https://www.sanity.io/docs/content-lake/ids), [roles](https://www.sanity.io/docs/user-guides/roles).
