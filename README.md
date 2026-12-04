@@ -6,11 +6,18 @@ so performance sits next to the content.
 
 ```
 Website ──pageviews tagged with sanity_document_id──▶ PostHog
-PostHog Endpoint (pre-computed daily) ──1 API call──▶ sync.js
-sync.js ──createOrReplace contentMetrics.<articleId>──▶ Sanity
+PostHog Endpoint (pre-computed daily) ──1 API call──▶ Sanity Function (daily, 06:00 UTC)
+Sanity Function ──createOrReplace contentMetrics.<articleId>──▶ Sanity ──▶ Studio Performance tab
 ```
 
-The design, trade-offs and production plan are in the technical spec. This README only covers running the POC.
+| Deliverable | File |
+|---|---|
+| Technical spec and R&D handoff | [SPEC.md](SPEC.md) |
+| Partner-facing summary | [PARTNER_SUMMARY.md](PARTNER_SUMMARY.md) |
+| AI usage note | [AI_USAGE.md](AI_USAGE.md) (full log: [AI_USAGE_LOG.md](AI_USAGE_LOG.md)) |
+| 5-minute demo script | [DEMO.md](DEMO.md) |
+
+This README only covers running the prototype.
 
 ## What's in here
 
@@ -26,8 +33,6 @@ The design, trade-offs and production plan are in the technical spec. This READM
 | `scripts/report.js` | Prints what an editor would see, biggest drop first |
 | `src/` | Local-only helpers: env config, Sanity client, demo article data |
 | `test/` | Offline tests for the metric logic (no credentials needed) |
-
-For the 5-minute review walkthrough, see [DEMO.md](DEMO.md).
 
 ## Prerequisites
 
