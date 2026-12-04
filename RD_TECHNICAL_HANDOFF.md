@@ -20,8 +20,6 @@ For the R&D engineers building the production integration. The prototype works e
 - **Easy to adopt:** customers add one field to the pageviews they already send.
 - **Good for PostHog:** editors rely on it daily, so PostHog is harder to replace.
 
-**How we'd know it works:** editors open the tab weekly, and fix dropping articles sooner.
-
 ## 2. How it works
 
 ```mermaid
