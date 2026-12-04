@@ -131,7 +131,7 @@ flowchart LR
 
 1. **PostHog Endpoints are in beta** (free while in beta, pricing unknown). *Validate:* GA timeline and pricing with PostHog. *Fallback:* batch exports for warehouse customers.
 2. **Setup friction:** customers create the Endpoint by hand from the guide. Measure how many installs stall there. If many do, consider creating it via PostHog's API instead, which would need a key with more access.
-3. **Deploy the Function end to end** on a customer-like org: robot token creation, env var after first deploy, logs.
+3. **Deploy the Function end to end** (deferred from the POC) on a customer-like org: robot token creation, env var after first deploy, logs. A first attempt from Windows hit npm's optional-dependency bug ([npm/cli#4828](https://github.com/npm/cli/issues/4828)) in the CLI's bundler, then a half-created stack from an interrupted `blueprints init`. Both are worth smoothing for partners.
 4. **Unique visitors:** PostHog's bucketed materialization doesn't support unique counts. Confirm whether standard materialization does.
 5. **Validate with 3–5 customers:** is 7 days the right default, and do editors act on the numbers?
 

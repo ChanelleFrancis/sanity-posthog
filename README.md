@@ -83,7 +83,10 @@ Run `npm run sync` again: it reports `changed: 0` because unchanged docs are ski
 > ignores `HTTPS_PROXY` unless you run with `NODE_USE_ENV_PROXY=1` (Node 22.21+), e.g.
 > `NODE_USE_ENV_PROXY=1 npm run sync`. On a normal machine you don't need this.
 
-## Deploy the scheduled Function
+## Deploy the scheduled Function (next step, not done yet)
+
+The Function is built and passes Sanity's local test runner, but hasn't been deployed. Until then, run the sync with
+`npm run sync`, which uses the same code.
 
 The same sync runs inside Sanity once a day. Deploying needs a Sanity **organization admin** (or the
 blueprint deployer role) and your organization ID from [sanity.io/manage](https://www.sanity.io/manage).
