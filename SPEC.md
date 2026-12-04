@@ -121,7 +121,7 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 **Build next:**
 1. Deploy the sync as a scheduled Function.
 2. Turn the Studio tab into a plugin with a settings screen.
-3. Confirm pricing with PostHog, then pilot with 3 customers.
+3. Confirm pricing with PostHog.
 
 **Enhancements:**
 - **Create the Endpoint for the customer.** PostHog's API can create Endpoints, and its `endpoint:write` scope covers only Endpoints. Using PostHog's OAuth sign-in (which it recommends for apps other PostHog users install), the customer grants just that access, and setup becomes "connect PostHog".
@@ -133,7 +133,7 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 - **PostHog:** nothing required. One ask: keep Endpoints after beta, with clear pricing.
 - **Customer:** adds the article ID to their pageviews and creates the saved query from our guide.
 
-**Installing (about 30 minutes for a developer):**
+**Installing:**
 1. Set up PostHog using the guide.
 2. Add the plugin to the Studio and fill in the settings.
 3. Deploy the Function from the command line and add the PostHog key.

@@ -34,9 +34,9 @@
 
 1. **Run the sync automatically** as a scheduled Sanity Function, on a cadence each customer sets.
 2. **Turn the Studio tab into an installable plugin** with a settings screen for the customer's PostHog details.
-3. **Confirm with PostHog** that Endpoints stay available after beta, and how they'll be priced. Then pilot with 3 customers.
+3. **Confirm with PostHog** that Endpoints stay available after beta, and how they'll be priced.
 
-**Installing today would be about 30 minutes for a developer:** set up PostHog from our guide, add the plugin, deploy the Function. A plugin can't deploy a Function, so it's not one click.
+**Installing:** set up PostHog from our guide, add the plugin, deploy the Function. A plugin can't deploy a Function, so it's not one click.
 
 ## Improvements
 

@@ -21,7 +21,7 @@ I'd like to propose an integration that shows our shared customers' content team
 - **PostHog, one ask:** confirm the beta report feature stays available, and how it will be priced. Optional: a docs link and a joint launch.
 - **Customers:** one small tracking change, labeling each page view with its Sanity article.
 
-**Next step.** A call to show you how it works, then a pilot with three shared customers.
+**Next step.** A call to show you how it works.
 
 Best,
 [Your name]

@@ -1,6 +1,6 @@
 # PostHog setup guide
 
-What a customer configures in PostHog before turning on the Sanity integration. About 10 minutes.
+What a customer configures in PostHog before turning on the Sanity integration.
 
 ## 1. Tag your pageviews
 
