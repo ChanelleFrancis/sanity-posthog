@@ -110,7 +110,7 @@ Each run costs one PostHog call, one Function invocation and some Sanity API quo
 |---|---|---|
 | Runtime | `npm run sync` on demand; dependency-free logic | Scheduled Function per customer, own robot token; writes the status doc each run |
 | Studio | Local Performance tab and list | Installable plugin with a settings screen |
-| Content | `article`, 7 vs 7 days, <50k docs | Configurable types, datasets, locales; 7 and 28 days; paginate with `hasMore` |
+| Content | `article`, 7 vs 7 days, <50k docs | Configurable types, datasets, locales and windows; paginate with `hasMore` |
 | Cleanup | Orphaned metrics remain | Delete orphans on sync |
 | Endpoint | Created by hand | Same, via Sanity's [setup guide](POSTHOG_SETUP.md); the first run's status appears in the plugin |
 | Later | | Refresh button (if the Studio can trigger the Function; unconfirmed); optional "needs attention" flag (possibly niche) |

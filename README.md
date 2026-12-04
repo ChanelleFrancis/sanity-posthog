@@ -139,13 +139,14 @@ safety checks and skip-unchanged), Sanity metrics docs, Studio tab and ranked li
 
 **Cut, and why:**
 
-| Cut | Why |
-|---|---|
-| Deployed scheduled Function | The sync logic is the hard part and is built to move into a Function unchanged. Deploying adds org setup, not new evidence. The spec covers it. |
-| Packaged Studio plugin and settings screen | Packaging, not new behaviour. The local Studio shows the same UI. |
-| Status doc (last run, errors shown in the Studio) | Production monitoring; specified in the spec. |
-| "Needs attention" flag and scoring | Opinionated and possibly niche; raw change % is enough to validate the idea. |
-| 28-day window, unique visitors, other content types | Extensions of the same query; listed in the spec. |
+| Cut | What it is | Why cut |
+|---|---|---|
+| Deployed scheduled Function | Runs the sync automatically on the customer's schedule | The sync logic is built to move into a Function unchanged. Deploying adds org setup, not new evidence. |
+| Packaged plugin and settings screen | Installable Studio plugin where customers enter their PostHog details | Packaging, not new behaviour. The local Studio shows the same UI. |
+| Status document | Records each sync's result so the Studio can show "Last sync failed: 401, check the key" | Only needed once the sync runs unattended. In the POC, errors show in the terminal. |
+| "Needs attention" flag | Labels articles that cross a rule, e.g. down 30% with 100+ views | Every customer would want a different rule. The ranked list already puts drops first. |
+| Unique visitors | Counts people, not pageviews | Unconfirmed whether PostHog's Endpoint materialization supports unique counts (open question in the spec). |
+| Other content types | Performance tabs on posts, landing pages, docs, not just `article` | One type proves the flow. PostHog needs no change; only the plugin settings and the sync's query would. |
 
 **Next, in order:**
 1. Deploy the sync as a scheduled Function on a customer-like org and add the status doc.
