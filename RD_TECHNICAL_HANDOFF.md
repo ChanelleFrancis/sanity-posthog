@@ -1,6 +1,6 @@
-# Sanity × PostHog: article performance in the Studio
+# R&D technical handoff: Sanity × PostHog article performance
 
-**Technical spec and R&D handoff** · The prototype works end to end; the sync runs by hand for now. · Customer setup: [PostHog setup guide](POSTHOG_SETUP.md)
+For the R&D engineers building the production integration. The prototype works end to end; the sync runs by hand for now. Customer setup: [PostHog setup guide](POSTHOG_SETUP.md).
 
 ---
 
@@ -12,15 +12,13 @@
 
 **With this integration:** every article gets a **Performance** tab showing this week's pageviews, last week's and the % change. A **Content performance** list ranks all articles, biggest drop first.
 
+**An add-on to existing document types.** The customer picks which of their own types get it (`post`, `landingPage` and so on). It adds a Performance tab and a linked metrics document beside each one, and never changes the type's fields. The link is the document `_id`, which every type has, so it works with any type. The prototype uses a demo `article` type.
+
 **Why build it:**
 - **Many customers have this problem:** almost every Sanity customer with a website.
 - **Nobody solves it yet:** PostHog's [Sanity source](https://posthog.com/docs/data-pipelines/sources/sanity) pulls content *into* PostHog. Nothing sends performance back to editors.
 - **Easy to adopt:** customers add one field to the pageviews they already send.
 - **Good for PostHog:** editors rely on it daily, so PostHog is harder to replace.
-
-**Considered instead:** Google Search Console. Dropped because there was no real site data to demo with.
-
-**How we'd know it works:** editors open the tab weekly, and fix dropping articles sooner.
 
 ## 2. How it works
 
@@ -93,7 +91,10 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 
 **Editors see failures:** every run saves its result to a private status doc (`posthogPerformance.status`). When the last run failed, the Performance tab shows a warning with the reason in plain words (for example "PostHog Endpoint was not found") and notes that the numbers are from the last successful sync. [Screenshot](docs/sync-failed.png).
 
-**R&D must keep this in production:** the scheduled Function writes the status doc on every run, success or failure. Nobody watches a scheduled run, so this is the only way anyone learns it broke. Also add: the same warning on the Content performance list, and a notification to the person who installed it (email or Slack) after repeated failures, since editors may not open the tab for days.
+**In production, the sync must still warn people when it breaks.** It will run on its own, with nobody watching. So:
+- Every run saves whether it worked, so the warning keeps working.
+- Show the warning on the Content performance list too, not just inside each article.
+- If it keeps failing, email or message whoever installed it. Editors might not open the tab for days.
 
 **Limits:** one PostHog call per run is far inside its limit of 240 a minute. Sanity allows 25 writes a second. No caching is needed: the Studio only reads Sanity.
 
@@ -124,7 +125,7 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 3. Confirm pricing with PostHog.
 
 **Enhancements:**
-- **Create the Endpoint for the customer.** PostHog's API can create Endpoints, and its `endpoint:write` scope covers only Endpoints. Using PostHog's OAuth sign-in (which it recommends for apps other PostHog users install), the customer grants just that access, and setup becomes "connect PostHog".
+- **Create the Endpoint for the customer (look into it if customers want it).** There may be a way to create the Endpoint, with our query, using a token. PostHog's API can create Endpoints, and its `endpoint:write` permission covers only Endpoints, not the rest of the project. PostHog recommends OAuth sign-in for apps like this, so the customer would grant just that access. Decide based on customer feedback.
 - **Change the cadence from the plugin.** Today a Function's schedule is fixed at deploy.
 - A Refresh button, a "needs attention" flag, unique visitors, more content types.
 
@@ -133,19 +134,23 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 - **PostHog:** nothing required. One ask: keep Endpoints after beta, with clear pricing.
 - **Customer:** adds the article ID to their pageviews and creates the saved query from our guide.
 
-**Installing:**
+**Installing today:**
 1. Set up PostHog using the guide.
 2. Add the plugin to the Studio and fill in the settings.
 3. Deploy the Function from the command line and add the PostHog key.
 
-A plugin can't deploy a Function, so it's two steps, not one click.
+**Goal: the easiest possible install for customers.**
+1. The developer adds the plugin to the Studio. This is the only code step.
+2. Someone opens the plugin's settings screen and clicks **Connect PostHog**. The Endpoint is created for them (see Enhancements).
+3. They pick which document types get the Performance tab, and how often to sync.
+4. The first sync runs, and the numbers appear.
 
-**First to drop:** the settings screen (hard-code the config instead).
+The only change on their website is tagging pageviews with the document ID. To get here, Sanity would need to let a plugin set up and schedule a Function without the command line (see Flags for Sanity Product).
 
 ## 9. Open questions
 
 1. **Endpoints are in beta.** Free for now; pricing unknown. Confirm with PostHog.
-2. **Setup effort:** do customers get stuck creating the saved query? If so, build the OAuth option above. Confirm with PostHog that OAuth apps can request `endpoint:write`.
+2. **Creating the Endpoint for customers:** do customers find creating it by hand hard, and would they want us to do it? If so, look into creating it with a token (`endpoint:write`, through OAuth), and confirm with PostHog that this is allowed.
 3. **Refresh button:** can the Studio start a Function on demand? Unconfirmed.
 4. **Unique visitors:** a heavier query; test it on a high-traffic site.
 5. **Test with customers:** does the 7-day window work for them? Does the sync cadence suit them? Do editors act on the numbers?

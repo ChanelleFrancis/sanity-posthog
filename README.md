@@ -2,11 +2,13 @@
 
 Editors write in Sanity, but their traffic numbers live in PostHog. This prototype copies **pageviews per article** from PostHog into Sanity, so each article shows how it's doing.
 
+It's an add-on to existing document types: it adds a Performance tab and a linked metrics document, and never changes the type itself.
+
 ```
 Website → PostHog → npm run sync → Sanity → Performance tab in the Studio
 ```
 
-**Other documents:** [Spec](SPEC.md) · [Partner summary](PARTNER_SUMMARY.md) · [AI usage](AI_USAGE.md) · [Project overview](PROJECT_OVERVIEW.md) · [PostHog setup guide](POSTHOG_SETUP.md)
+**Other documents:** [R&D technical handoff](RD_TECHNICAL_HANDOFF.md) · [Partner summary](PARTNER_SUMMARY.md) · [AI usage](AI_USAGE.md) · [Project overview](PROJECT_OVERVIEW.md) · [PostHog setup guide](POSTHOG_SETUP.md)
 
 ## What you need
 
@@ -70,7 +72,7 @@ Open http://localhost:3333. Each article has a **Performance** tab, and **Conten
 2. Turn the Studio tab into an installable plugin with a settings screen.
 3. Confirm pricing with PostHog.
 
-**Enhancements:** create the PostHog Endpoint for the customer (with a PostHog sign-in limited to Endpoints), let customers change the sync cadence from the plugin, a Refresh button, a "needs attention" flag, unique visitors, and support for content types besides `article`. See the [spec](SPEC.md) for details.
+**Enhancements:** create the PostHog Endpoint for the customer (with a PostHog sign-in limited to Endpoints), let customers change the sync cadence from the plugin, a Refresh button, a "needs attention" flag, unique visitors, and support for content types besides `article`. See the [R&D technical handoff](RD_TECHNICAL_HANDOFF.md) for details.
 
 ## Cleaning up
 

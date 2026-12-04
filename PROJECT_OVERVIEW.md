@@ -8,6 +8,8 @@
 
 ## How it works
 
+**It's an add-on to the customer's existing document types.** They choose which types get it. It adds a Performance tab and a linked metrics document beside each one, and never changes the type itself.
+
 1. **The website tags each pageview** with the Sanity document ID. The site already loads the article from Sanity, so it has the ID. It's a one-time change to the article template.
 
    ![A $pageview event in PostHog with sanity_document_id](docs/posthog-pageview.png)

@@ -1,4 +1,4 @@
-// Run the sync. In production this would run as a scheduled Sanity Function, on a schedule each customer picks (see SPEC.md).
+// Run the sync. In production this would run as a scheduled Sanity Function, on a schedule each customer picks (see RD_TECHNICAL_HANDOFF.md).
 // Usage: npm run sync
 import { requireEnv } from '../src/config.js'
 import { sanityClient } from '../src/sanity.js'
