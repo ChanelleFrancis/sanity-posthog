@@ -12,6 +12,8 @@ For the R&D engineers building the production integration. The prototype works e
 
 **With this integration:** every article gets a **Performance** tab showing this week's pageviews, last week's and the % change. A **Content performance** list ranks all articles, biggest drop first.
 
+**An add-on to existing document types.** The customer picks which of their own types get it (`post`, `landingPage` and so on). It adds a Performance tab and a linked metrics document beside each one, and never changes the type's fields. The link is the document `_id`, which every type has, so it works with any type. The prototype uses a demo `article` type.
+
 **Why build it:**
 - **Many customers have this problem:** almost every Sanity customer with a website.
 - **Nobody solves it yet:** PostHog's [Sanity source](https://posthog.com/docs/data-pipelines/sources/sanity) pulls content *into* PostHog. Nothing sends performance back to editors.

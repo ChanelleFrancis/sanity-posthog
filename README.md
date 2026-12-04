@@ -2,6 +2,8 @@
 
 Editors write in Sanity, but their traffic numbers live in PostHog. This prototype copies **pageviews per article** from PostHog into Sanity, so each article shows how it's doing.
 
+It's an add-on to existing document types: it adds a Performance tab and a linked metrics document, and never changes the type itself.
+
 ```
 Website → PostHog → npm run sync → Sanity → Performance tab in the Studio
 ```
