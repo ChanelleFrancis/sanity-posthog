@@ -16,6 +16,38 @@ posthog.init('<project token>', { capture_pageview: false })
 posthog.capture('$pageview', { sanity_document_id: article?._id })   // omit on non-article pages
 ```
 
+Your site already loads the article from Sanity to render the page, so it already has the ID (`article._id`). This is a one-time change to your site's code, not per article.
+
+**Example: Next.js (App Router)**
+
+```jsx
+// components/TrackPageview.jsx
+'use client'
+import { useEffect } from 'react'
+import posthog from 'posthog-js'
+
+export function TrackPageview({ documentId }) {
+  useEffect(() => {
+    posthog.capture('$pageview', documentId ? { sanity_document_id: documentId } : {})
+  }, [documentId])
+  return null
+}
+```
+
+```jsx
+// app/blog/[slug]/page.jsx: the article template
+const article = await client.fetch(`*[_type == "article" && slug.current == $slug][0]{ _id, title, body }`, { slug })
+
+return (
+  <>
+    <TrackPageview documentId={article._id} />
+    {/* ...the rest of the page */}
+  </>
+)
+```
+
+Add `<TrackPageview />` without an ID to your other pages, so they still count as pageviews.
+
 - Use the **published** document ID, e.g. `article-123`, not `drafts.article-123`.
 - This sends the same number of events as before, so there's no extra PostHog cost.
 - This adds no personal data. It's the same ID that's in your content.

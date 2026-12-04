@@ -49,7 +49,22 @@ flowchart LR
 
 ## 4. Data model
 
-**In PostHog:** each pageview gets a `sanity_document_id` field. The saved query returns one row per article: pageviews for the last 7 days, the 7 days before, and the end date.
+**In PostHog:** each pageview gets a `sanity_document_id` field. The customer's site already loads the article from Sanity, so it has the ID. They turn off automatic pageviews (`capture_pageview: false`) and send their own from the article template. In Next.js:
+
+```jsx
+'use client'
+export function TrackPageview({ documentId }) {
+  useEffect(() => {
+    posthog.capture('$pageview', documentId ? { sanity_document_id: documentId } : {})
+  }, [documentId])
+  return null
+}
+// in the article page: <TrackPageview documentId={article._id} />
+```
+
+Use the published ID, never `drafts.…`. Full steps: [setup guide](POSTHOG_SETUP.md).
+
+The saved query returns one row per article: pageviews for the last 7 days, the 7 days before, and the end date.
 
 **In Sanity:** one metrics document per article. Its ID is built from the article's ID, so each sync replaces it instead of adding new ones:
 
