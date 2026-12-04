@@ -120,15 +120,17 @@ flowchart LR
 | Endpoint setup | Pasted SQL in PostHog UI | Created via PostHog API during install |
 | Later features | | **Refresh button** (Studio-to-Function invocation), optional **"needs attention" flag** (opinionated, possibly niche) |
 
-**Who builds what.**
-- **Sanity builds and owns** the integration: the scheduled Function, the Studio plugin, install and setup, and support.
-- **PostHog's part is small:** an Endpoint template customers can enable (or creation via API at install), docs for tagging `sanity_document_id`, and Endpoints staying supported with clear pricing. Nice to have: project secret keys reaching general availability.
-- **The customer** tags their pageviews. **First to drop if time is short:** the settings screen (hard-code config) and the Refresh button.
+**Who builds what.** Sanity does the heavy lifting.
+- **Sanity builds and owns** the scheduled Function, the Studio plugin, an install step that creates the Endpoint in the customer's PostHog via API, the tagging guide for `sanity_document_id`, and support.
+- **PostHog's only ask:** Endpoints stay supported after beta, with clear pricing. Nice to have: project secret keys reaching general availability, a docs link and joint launch.
+- **The customer** tags their pageviews.
+
+**First to drop if time is short:** the settings screen (hard-code config) and the Refresh button.
 
 ## 9. Open questions, risks and next validations
 
 1. **PostHog Endpoints are in beta** (free while in beta, pricing unknown). *Validate:* GA timeline and pricing with PostHog. *Fallback:* batch exports for warehouse customers.
-2. **Can the Endpoint be created via API at install time?** The docs say yes; not yet tested.
+2. **Creating the Endpoint via API at install** (the docs say Endpoints can be created via API): not yet tested, including which key scope it needs. The install step depends on this.
 3. **Deploy the Function end to end** on a customer-like org: robot token creation, env var after first deploy, logs.
 4. **Unique visitors:** PostHog's bucketed materialization doesn't support unique counts. Confirm whether standard materialization does.
 5. **Validate with 3–5 customers:** is 7 days the right default, and do editors act on the numbers?
