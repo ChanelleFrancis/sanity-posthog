@@ -91,7 +91,10 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 
 **Editors see failures:** every run saves its result to a private status doc (`posthogPerformance.status`). When the last run failed, the Performance tab shows a warning with the reason in plain words (for example "PostHog Endpoint was not found") and notes that the numbers are from the last successful sync. [Screenshot](docs/sync-failed.png).
 
-**R&D must keep this in production:** the scheduled Function writes the status doc on every run, success or failure. Nobody watches a scheduled run, so this is the only way anyone learns it broke. Also add: the same warning on the Content performance list, and a notification to the person who installed it (email or Slack) after repeated failures, since editors may not open the tab for days.
+**In production, the sync must still warn people when it breaks.** It will run on its own, with nobody watching. So:
+- Every run saves whether it worked, so the warning keeps working.
+- Show the warning on the Content performance list too, not just inside each article.
+- If it keeps failing, email or message whoever installed it. Editors might not open the tab for days.
 
 **Limits:** one PostHog call per run is far inside its limit of 240 a minute. Sanity allows 25 writes a second. No caching is needed: the Studio only reads Sanity.
 
