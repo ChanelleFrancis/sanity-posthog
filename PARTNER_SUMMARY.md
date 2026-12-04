@@ -10,7 +10,13 @@ I'd like to propose an integration that helps our shared customers' content team
 
 **What the integration does.** Each article in Sanity gets a **Performance** tab showing its views this week, last week, and the change. Editors also get a list of all articles ranked by change. The numbers update from PostHog on a schedule each customer chooses, daily by default. Only page-level totals are shared; no visitor data leaves PostHog.
 
-**Why it matters to PostHog.** It puts PostHog data in front of content and marketing teams every day, a new audience for you. It costs very little to run, about one small request per customer per day. It also complements the Sanity connector you already offer, which brings content *into* PostHog. This brings performance back out.
+**Why it matters to PostHog**
+- **Customers stay.** Once editors check the Performance tab every day, PostHog becomes part of how the content team works, not just a tool another team could replace.
+- **A real use for Endpoints.** It's a clear, repeatable workload for your beta report feature, and one customers will keep paying for once it's priced.
+- **A new audience.** It puts PostHog data in front of content and marketing teams every day.
+- **It completes your Sanity connector.** That connector brings content *into* PostHog. This brings performance back out.
+
+It costs you very little to run: about one small request per customer per day.
 
 **What each side builds**
 - **Sanity does the heavy lifting.** We build and maintain the whole integration: the Performance tab, the scheduled updates, a step-by-step guide for setting up the PostHog side (the tracking change and the report settings), and ongoing support.
@@ -18,7 +24,7 @@ I'd like to propose an integration that helps our shared customers' content team
 - **PostHog, optional:** a link from your docs and a joint announcement at launch.
 - **Customers:** one small tracking change on their website, labeling each page view with its Sanity article.
 
-**Next step.** A 30-minute call to show you how it works and talk through the report feature's roadmap. Then a pilot with three shared customers.
+**Next step.** A pilot with three shared customers.
 
 Best,
 [Your name]
