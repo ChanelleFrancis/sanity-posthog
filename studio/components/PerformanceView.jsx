@@ -29,20 +29,20 @@ export function PerformanceView({ documentId }) {
 
   return (
     <Box padding={[4, 5]} style={{ maxWidth: 760 }}>
-      <Stack space={6}>
-        <Stack space={4}>
+      <Stack gap={5}>
+        <Stack gap={3}>
           <Heading size={2}>Performance</Heading>
           <Text size={1} muted>Pageviews from PostHog for the 7 days ending {periodEnd}</Text>
         </Stack>
 
-        <Grid columns={[1, 1, 3]} gap={4}>
+        <Grid gridTemplateColumns={[1, 1, 3]} gap={4}>
           <Stat label="Last 7 days" value={(pageviews ?? 0).toLocaleString()} />
           <Stat label="Previous 7 days" value={(pageviewsPrevPeriod ?? 0).toLocaleString()} />
           <Stat label="Change" value={<Badge tone={tone} fontSize={2} padding={3} radius={2}>{change}</Badge>} />
         </Grid>
 
-        <Card padding={5} radius={2} tone="transparent" border>
-          <Stack space={5}>
+        <Card padding={4} radius={2} tone="transparent" border>
+          <Stack gap={4}>
             <Detail label="Source" value="PostHog" />
             <Detail label="Week ending" value={periodEnd} />
             <Detail label="Data as of" value={date(dataAsOf)} />
@@ -56,8 +56,8 @@ export function PerformanceView({ documentId }) {
 
 function Stat({ label, value }) {
   return (
-    <Card padding={5} radius={3} border>
-      <Stack space={5}>
+    <Card padding={4} radius={3} border>
+      <Stack gap={4}>
         <Text size={1} weight="medium" muted>{label}</Text>
         {typeof value === 'string' ? <Heading size={4}>{value}</Heading> : <Flex>{value}</Flex>}
       </Stack>
