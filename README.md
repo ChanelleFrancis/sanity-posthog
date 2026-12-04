@@ -68,7 +68,7 @@ Open http://localhost:3333. Each article has a **Performance** tab, and **Conten
 2. Turn the Studio tab into an installable plugin with a settings screen.
 3. Confirm pricing with PostHog, then pilot with 3 customers.
 
-**Enhancements:** a Refresh button, a "needs attention" flag, unique visitors, and support for content types besides `article`. See the [spec](SPEC.md) for details.
+**Enhancements:** create the PostHog Endpoint for the customer (with a PostHog sign-in limited to Endpoints), let customers change the sync cadence from the plugin, a Refresh button, a "needs attention" flag, unique visitors, and support for content types besides `article`. See the [spec](SPEC.md) for details.
 
 ## Cleaning up
 

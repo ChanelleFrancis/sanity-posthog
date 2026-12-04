@@ -34,7 +34,7 @@ flowchart LR
 
 **We copy the numbers on a schedule instead of asking PostHog live.** Asking live would mean one PostHog call every time an editor opens an article, and a PostHog key in the browser. A scheduled copy makes one call per run and keeps the key on the server.
 
-**Schedule:** each customer picks it. Daily by default. How often it can run depends on their Sanity plan: daily on Free, hourly on Growth, every minute on Enterprise. Our numbers use whole days, so running more than daily needs a different query.
+**Schedule:** each customer sets the cadence (for example hourly, daily or weekly). Daily by default. How often it can run depends on their Sanity plan: daily on Free, hourly on Growth, every minute on Enterprise. Our numbers use whole days, so running more than daily needs a different query.
 
 ## 3. APIs
 
@@ -118,7 +118,10 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 2. Turn the Studio tab into a plugin with a settings screen.
 3. Confirm pricing with PostHog, then pilot with 3 customers.
 
-**Enhancements:** a Refresh button, a "needs attention" flag, unique visitors, more content types.
+**Enhancements:**
+- **Create the Endpoint for the customer.** PostHog's API can create Endpoints, and its `endpoint:write` scope covers only Endpoints. Using PostHog's OAuth sign-in (which it recommends for apps other PostHog users install), the customer grants just that access, and setup becomes "connect PostHog".
+- **Change the cadence from the plugin.** Today a Function's schedule is fixed at deploy.
+- A Refresh button, a "needs attention" flag, unique visitors, more content types.
 
 **Who builds what:**
 - **Sanity:** the Function, the plugin, a [PostHog setup guide](POSTHOG_SETUP.md) and support.
@@ -137,7 +140,7 @@ A plugin can't deploy a Function, so it's two steps, not one click.
 ## 9. Open questions
 
 1. **Endpoints are in beta.** Free for now; pricing unknown. Confirm with PostHog.
-2. **Setup effort:** do customers get stuck creating the saved query?
+2. **Setup effort:** do customers get stuck creating the saved query? If so, build the OAuth option above. Confirm with PostHog that OAuth apps can request `endpoint:write`.
 3. **Refresh button:** can the Studio start a Function on demand? Unconfirmed.
 4. **Unique visitors:** a heavier query; test it on a high-traffic site.
 5. **Test with 3–5 customers:** is 7 days the right window? Do editors act on it?
@@ -150,4 +153,4 @@ A plugin can't deploy a Function, so it's two steps, not one click.
 
 ---
 
-**Docs:** PostHog [Endpoints](https://posthog.com/docs/endpoints), [queries](https://posthog.com/docs/api/queries), [batch exports](https://posthog.com/docs/data-pipelines/batch-exports), [Sanity source](https://posthog.com/docs/data-pipelines/sources/sanity). Sanity [Functions](https://www.sanity.io/docs/compute-and-ai/functions-introduction), [scheduled Functions](https://www.sanity.io/docs/functions/scheduled-function-quickstart), [env vars](https://www.sanity.io/docs/functions/function-env-vars), [limits](https://www.sanity.io/docs/content-lake/technical-limits), [IDs](https://www.sanity.io/docs/content-lake/ids), [roles](https://www.sanity.io/docs/user-guides/roles).
+**Docs:** PostHog [Endpoints](https://posthog.com/docs/endpoints), [Endpoints via MCP](https://posthog.com/docs/endpoints/surfaces/mcp), [API scopes](https://posthog.com/docs/api/scopes), [OAuth](https://posthog.com/docs/api/oauth), [personal API keys](https://posthog.com/docs/api/personal-api-keys), [queries](https://posthog.com/docs/api/queries), [batch exports](https://posthog.com/docs/data-pipelines/batch-exports), [Sanity source](https://posthog.com/docs/data-pipelines/sources/sanity). Sanity [Functions](https://www.sanity.io/docs/compute-and-ai/functions-introduction), [scheduled Functions](https://www.sanity.io/docs/functions/scheduled-function-quickstart), [env vars](https://www.sanity.io/docs/functions/function-env-vars), [limits](https://www.sanity.io/docs/content-lake/technical-limits), [IDs](https://www.sanity.io/docs/content-lake/ids), [roles](https://www.sanity.io/docs/user-guides/roles).
