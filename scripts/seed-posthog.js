@@ -4,7 +4,7 @@
 // This stands in for the customer's website, which in production would add
 // `sanity_document_id` to the pageviews posthog-js already captures.
 import { requireEnv } from '../src/config.js'
-import { sendBatch } from '../src/posthog.js'
+import { sendBatch } from '../functions/sync-content-metrics/posthog.js'
 import { demoArticles } from '../src/demo-articles.js'
 
 const env = requireEnv('POSTHOG_INGEST_HOST', 'POSTHOG_PROJECT_TOKEN')

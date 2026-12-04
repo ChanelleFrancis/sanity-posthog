@@ -19,10 +19,12 @@ The design, trade-offs and production plan are in the technical spec. This READM
 | `posthog/sanity_content_metrics.sql` | SQL for the PostHog Endpoint (pageviews last 7 days vs previous 7, per document) |
 | `scripts/seed-sanity.js` | Creates 10 demo articles in Sanity |
 | `scripts/seed-posthog.js` | Sends ~3,800 synthetic pageviews over the last 14 days to PostHog |
-| `scripts/sync.js` | **The integration.** Runs the Endpoint, writes one `contentMetrics` doc per article |
+| `functions/sync-content-metrics/` | **The integration.** A scheduled Sanity Function: runs the Endpoint, writes one `contentMetrics` doc per article |
+| `sanity.blueprint.js` | Deploys that Function to run daily at 06:00 UTC, with its own Sanity robot token |
+| `scripts/sync.js` | Runs the same sync code locally (`--dry-run` to preview) |
 | `scripts/seed-posthog.js --days N` | Tops up only the last N days, e.g. before a demo (re-running the full seed would double-count) |
 | `scripts/report.js` | Prints what an editor would see, biggest drop first |
-| `src/` | Shared code: config, PostHog calls, Sanity client, metric logic |
+| `src/` | Local-only helpers: env config, Sanity client, demo article data |
 | `test/` | Offline tests for the metric logic (no credentials needed) |
 
 For the 5-minute review walkthrough, see [DEMO.md](DEMO.md).
@@ -74,6 +76,28 @@ Run `npm run sync` again: it reports `changed: 0` because unchanged docs are ski
 > **Behind a corporate or sandbox HTTPS proxy?** Node's built-in `fetch` (used for the PostHog calls)
 > ignores `HTTPS_PROXY` unless you run with `NODE_USE_ENV_PROXY=1` (Node 22.21+), e.g.
 > `NODE_USE_ENV_PROXY=1 npm run sync`. On a normal machine you don't need this.
+
+## Deploy the scheduled Function
+
+The same sync runs inside Sanity once a day. Deploying needs a Sanity **organization admin** (or the
+blueprint deployer role) and your organization ID from [sanity.io/manage](https://www.sanity.io/manage).
+Run from the repo root:
+
+```bash
+npx sanity@latest blueprints init . --type js --stack-name production --organization-id <your-org-id>
+npx sanity@latest blueprints deploy
+npx sanity@latest functions env add sync-content-metrics POSTHOG_PERSONAL_API_KEY "<phx_ key>"
+npx sanity@latest functions logs sync-content-metrics
+```
+
+- `blueprints deploy` creates a **robot token** with Editor access to the project and passes it to the
+  Function at runtime. No Sanity token is stored in the repo or on anyone's machine.
+- The PostHog key is stored by Sanity's Functions service, not in the blueprint or the repo. It can only be
+  added after the first deploy.
+- Test locally first: put the same env vars in front of `npx sanity@latest functions test sync-content-metrics`.
+- The Free plan runs scheduled Functions at most daily. Usage is metered per organization, and the
+  Function's Sanity reads and writes count toward the project's API quota.
+- To remove it: `npx sanity@latest blueprints destroy`.
 
 ## See it in Sanity Studio
 
@@ -128,8 +152,8 @@ One document per article, always with the same id, so each sync replaces it:
 
 ## POC limits
 
-The sync runs by hand rather than as a scheduled Sanity Function, the Studio is only for local
-viewing, and there's no logging or monitoring. The spec covers what production needs.
+The scheduled Function has been tested locally but not deployed from this repo, the Studio is only for
+local viewing, and there's no monitoring beyond the Function's logs. The spec covers what production needs.
 
 ## Cleaning up
 

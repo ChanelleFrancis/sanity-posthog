@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildMetricsDocs, changePct, daysBehind, hasChanged, periodEndFromRows } from '../src/metrics.js'
+import { buildMetricsDocs, changePct, daysBehind, hasChanged, periodEndFromRows } from '../functions/sync-content-metrics/metrics.js'
 
 test('period end comes from PostHog rows, not the sync clock', () => {
   assert.equal(periodEndFromRows([{ period_end: '2026-12-02' }, { period_end: '2026-12-02T00:00:00' }]), '2026-12-02')
@@ -13,7 +13,7 @@ test('daysBehind counts whole days to today (UTC)', () => {
   assert.equal(daysBehind('2026-12-02', now), 2)
   assert.equal(daysBehind('2026-11-29', now), 5)
 })
-import { normalizeRows } from '../src/posthog.js'
+import { normalizeRows } from '../functions/sync-content-metrics/posthog.js'
 
 test('builds one doc per article, zero-filling articles with no events', () => {
   const { docs, unmatched } = buildMetricsDocs({
