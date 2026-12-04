@@ -1,4 +1,4 @@
-// Run the sync. In production this would run daily as a scheduled Sanity Function (see SPEC.md).
+// Run the sync. In production this would run as a scheduled Sanity Function, on a schedule each customer picks (see SPEC.md).
 // Usage: node --env-file=.env scripts/sync.js [--dry-run]
 import { requireEnv } from '../src/config.js'
 import { sanityClient } from '../src/sanity.js'
