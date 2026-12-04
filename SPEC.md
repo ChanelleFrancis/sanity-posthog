@@ -117,11 +117,11 @@ flowchart LR
 | Metrics | Pageviews, 7 vs 7 days | **7 and 28 days** from the same call (28 catches slow decay); configurable windows |
 | Scale | Under 50k docs | Paginate with `hasMore` |
 | Cleanup | Metrics for deleted articles remain (weak ref) | Delete orphaned metrics docs on sync |
-| Endpoint setup | Pasted SQL in PostHog UI | Created via PostHog API during install |
+| Endpoint setup | Pasted SQL in PostHog UI | Same, following Sanity's [setup guide](POSTHOG_SETUP.md); the plugin checks the Endpoint responds during install |
 | Later features | | **Refresh button** (Studio-to-Function invocation), optional **"needs attention" flag** (opinionated, possibly niche) |
 
 **Who builds what.** Sanity does the heavy lifting.
-- **Sanity builds and owns** the scheduled Function, the Studio plugin, an install step that creates the Endpoint in the customer's PostHog via API, the tagging guide for `sanity_document_id`, and support.
+- **Sanity builds and owns** the scheduled Function, the Studio plugin, a [PostHog setup guide](POSTHOG_SETUP.md) (tagging `sanity_document_id`, the Endpoint's SQL and settings, the read-only key), and support. Customers create the Endpoint themselves, so Sanity never needs a PostHog key that can change anything.
 - **PostHog's only ask:** Endpoints stay supported after beta, with clear pricing. Nice to have: project secret keys reaching general availability, a docs link and joint launch.
 - **The customer** tags their pageviews.
 
@@ -130,7 +130,7 @@ flowchart LR
 ## 9. Open questions, risks and next validations
 
 1. **PostHog Endpoints are in beta** (free while in beta, pricing unknown). *Validate:* GA timeline and pricing with PostHog. *Fallback:* batch exports for warehouse customers.
-2. **Creating the Endpoint via API at install** (the docs say Endpoints can be created via API): not yet tested, including which key scope it needs. The install step depends on this.
+2. **Setup friction:** customers create the Endpoint by hand from the guide. Measure how many installs stall there. If many do, consider creating it via PostHog's API instead, which would need a key with more access.
 3. **Deploy the Function end to end** on a customer-like org: robot token creation, env var after first deploy, logs.
 4. **Unique visitors:** PostHog's bucketed materialization doesn't support unique counts. Confirm whether standard materialization does.
 5. **Validate with 3–5 customers:** is 7 days the right default, and do editors act on the numbers?

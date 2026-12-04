@@ -13,7 +13,7 @@ I'd like to propose an integration that helps our shared customers' content team
 **Why it matters to PostHog.** It puts PostHog data in front of content and marketing teams every day, a new audience for you. It costs very little to run, about one small request per customer per day. It also complements the Sanity connector you already offer, which brings content *into* PostHog. This brings performance back out.
 
 **What each side builds**
-- **Sanity does the heavy lifting.** We build and maintain the whole integration: the Performance tab, the daily update, a setup step that creates the PostHog report in the customer's account automatically, the tracking guide for customers, and ongoing support.
+- **Sanity does the heavy lifting.** We build and maintain the whole integration: the Performance tab, the daily update, a step-by-step guide for setting up the PostHog side (the tracking change and the report settings), and ongoing support.
 - **PostHog, one ask:** confirm that the report feature this relies on, currently in beta, will stay available, and share how it will be priced.
 - **PostHog, optional:** a link from your docs and a joint announcement at launch.
 - **Customers:** one small tracking change on their website, labeling each page view with its Sanity article.

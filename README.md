@@ -16,6 +16,7 @@ Sanity Function ──createOrReplace contentMetrics.<articleId>──▶ Sanity
 | Partner-facing summary | [PARTNER_SUMMARY.md](PARTNER_SUMMARY.md) |
 | AI usage note | [AI_USAGE.md](AI_USAGE.md) (full log: [AI_USAGE_LOG.md](AI_USAGE_LOG.md)) |
 | 5-minute demo script | [DEMO.md](DEMO.md) |
+| PostHog setup guide for customers | [POSTHOG_SETUP.md](POSTHOG_SETUP.md) |
 
 This README only covers running the prototype.
 
