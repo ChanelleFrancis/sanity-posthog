@@ -23,20 +23,32 @@
 
 ```mermaid
 flowchart LR
-  W["Customer website<br/>posthog-js $pageview<br/>+ sanity_document_id"] --> P["PostHog<br/>Endpoint: sanity_content_metrics<br/>pre-computed daily"]
-  P -- "1 API call/day" --> F["Sanity Function<br/>scheduled, 06:00 UTC"]
+  W["Customer website<br/>posthog-js $pageview<br/>+ sanity_document_id"] --> P["PostHog<br/>Endpoint: sanity_content_metrics<br/>pre-computed on a refresh schedule"]
+  P -- "1 API call per run" --> F["Sanity Function<br/>customer-set schedule<br/>(default daily)"]
   F -- "createOrReplace<br/>changed docs only" --> S[("Sanity dataset<br/>one contentMetrics doc per article")]
   S --> E["Studio<br/>Performance tab +<br/>Content performance list"]
 ```
 
-**Pattern: a daily sync of aggregates, not live calls from the Studio.**
+**Pattern: a scheduled sync of aggregates, not live calls from the Studio.**
 
-| | Daily sync (chosen) | Live call from the Studio |
+| | Scheduled sync (chosen) | Live call from the Studio |
 |---|---|---|
-| Freshness | Up to ~1 day old: fine for editorial decisions | Live |
-| PostHog cost and limits | 1 call per day per project | 1 call per article view; competes with the customer's own dashboards |
+| Freshness | Set per customer: daily by default, down to hourly or faster on paid Sanity plans | Live |
+| PostHog cost and limits | 1 call per run per project | 1 call per article view; competes with the customer's own dashboards |
 | Secrets | PostHog key stays server-side | Key in the browser, or a proxy service to run |
 | Studio speed | Reads Sanity: fast and cached | Waits on PostHog |
+
+### Sync schedule: set per customer
+
+Each customer picks how often the sync runs, at install. Three things bound the choice:
+
+| Constraint | Effect |
+|---|---|
+| **Sanity plan** ([Functions limits](https://www.sanity.io/docs/compute-and-ai/functions-introduction)) | Scheduled Functions run at most **daily on Free, hourly on Growth, every minute on Enterprise** |
+| **PostHog Endpoint refresh** | 15 min, 30 min, 1 h, 6 h, 12 h, **1 day** (default) or 7 days. **Match the sync to it**: syncing more often than PostHog refreshes reads the same numbers. |
+| **Metric window** | Whole-day windows (the POC) only change once a day. Sub-daily schedules need a **rolling 7×24h window**, with `period_end` as a timestamp. |
+
+**Defaults:** daily, about an hour after PostHog's refresh, in the customer's timezone (Blueprints support a `timezone`). **Changing the schedule** means a Blueprint redeploy, so the plugin would trigger the redeploy from its settings screen. **Cost scales with frequency:** each run is one PostHog call, one Function invocation, plus Sanity reads and writes against the project's API quota.
 
 ## 3. APIs used and why
 
@@ -46,7 +58,7 @@ flowchart LR
 | **PostHog capture** `POST /batch/` | Synthetic demo traffic only | Accepts back-dated events with `historical_migration: true` |
 | **Sanity Mutations** (`@sanity/client` transactions) | Write metrics docs | Atomic batches of 100, under the 4 MB request limit |
 | **Sanity GROQ** | Read articles and existing metrics | Needed to zero-fill articles and skip unchanged docs |
-| **Sanity scheduled Functions + Blueprints** (production) | Run the sync daily | No infrastructure for the customer to host. The robot token is managed by the blueprint. |
+| **Sanity scheduled Functions + Blueprints** (production) | Run the sync on the customer's schedule | No infrastructure for the customer to host. The robot token is managed by the blueprint. |
 
 ## 4. Data model
 
@@ -87,7 +99,7 @@ flowchart LR
 | Situation | Behavior |
 |---|---|
 | Endpoint returns **0 rows** | Stop and write nothing. It usually means tracking broke, so don't zero every article. |
-| PostHog 429 / 5xx | Retry once, honoring `Retry-After`; then fail the run. The next daily run recovers. |
+| PostHog 429 / 5xx | Retry once, honoring `Retry-After`; then fail the run. The next scheduled run recovers. |
 | 401 / 403 / 404 | Fail with a hint (key, scope, Endpoint name) |
 | PostHog refresh stuck | Warn when `period_end` is more than 2 days old; still write, labeled honestly |
 | Articles with no events | Metrics doc with 0, `changePct: null` |
@@ -111,7 +123,7 @@ flowchart LR
 
 | Area | Prototype | Production needs |
 |---|---|---|
-| Runtime | `npm run sync`, run on demand. The sync logic has no dependencies so it can move into a Function unchanged. | **Scheduled Sanity Function**, daily at 06:00 UTC (after PostHog's refresh), defined in a Blueprint with its own robot token. Deployed per customer, with alerting on failed runs. |
+| Runtime | `npm run sync`, run on demand. The sync logic has no dependencies so it can move into a Function unchanged. | **Scheduled Sanity Function** on a schedule the customer chooses (see below), defined in a Blueprint with its own robot token. Deployed per customer, with alerting on failed runs. |
 | Studio | Local Studio with Performance tab and list | Installable **plugin** with a settings screen (region, project, Endpoint, document types) |
 | Content types | `article` only | Configurable types, multiple datasets and locales |
 | Metrics | Pageviews, 7 vs 7 days | **7 and 28 days** from the same call (28 catches slow decay); configurable windows |
@@ -138,6 +150,7 @@ flowchart LR
 **Flags for Sanity Product (found while building):**
 - Scheduled Functions are organization-scoped. Every partner needs an explicit robot token and hard-coded project settings, and deploys need org admin.
 - Function env vars can only be set by CLI **after** the first deploy. That's friction for a partner's guided install.
+- A scheduled Function's timing is fixed at deploy. Letting a plugin change it at runtime (from a settings document) would make customer-set schedules much simpler.
 - Least-privilege tokens (custom roles) are Enterprise-only. Every integration on Free/Growth gets full write access.
 
 ---

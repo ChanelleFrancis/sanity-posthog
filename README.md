@@ -1,7 +1,7 @@
 # Sanity × PostHog: article performance in Sanity (POC)
 
 Editors work in Sanity but can't see how their articles perform; that data lives in PostHog.
-This proof of concept syncs **pageviews per article** from PostHog into Sanity once a day,
+This proof of concept syncs **pageviews per article** from PostHog into Sanity,
 so performance sits next to the content.
 
 ```
@@ -134,7 +134,7 @@ One document per article, always with the same id, so each sync replaces it:
 
 ## POC limits
 
-The sync runs on demand (`npm run sync`). In production it would run daily as a scheduled Sanity Function;
+The sync runs on demand (`npm run sync`). In production it would run as a scheduled Sanity Function, on a schedule each customer picks (daily by default);
 the spec describes how. The Studio is only for local viewing, and there's no monitoring.
 
 ## Cleaning up

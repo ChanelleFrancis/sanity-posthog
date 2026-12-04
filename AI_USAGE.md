@@ -12,4 +12,4 @@ I used **Claude Code** (Anthropic) throughout. It shortlisted partners, read and
 | Blamed my **PostHog key** for a 401 and had me re-enter it | PostHog showed the key as "never used". The real cause was Node's `fetch` ignoring the sandbox proxy. | It blamed my input before testing its own environment |
 | Proposed a 5-state scoring model and a "needs attention" flag | Cut from the POC; noted in the spec as optional | Scope discipline |
 
-The full decision log, 22 entries, is in [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
+The full decision log, 23 entries, is in [AI_USAGE_LOG.md](AI_USAGE_LOG.md).

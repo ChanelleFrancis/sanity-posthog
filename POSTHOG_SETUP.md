@@ -31,7 +31,7 @@ Save it as an **Endpoint** with these settings:
 |---|---|---|
 | Name | `sanity_content_metrics` | The integration calls the Endpoint by this exact name |
 | Materialization | **On** | PostHog pre-computes the result, so each call reads stored numbers instead of running the query live |
-| Refresh | **1 day** | Metrics use whole days, so more frequent refreshes add cost without new information |
+| Refresh | **1 day** (default) | Match it to your sync schedule. With the standard whole-day query, more frequent refreshes add cost without new numbers. For hourly syncs, use a shorter refresh and the rolling-window version of the query. |
 | Variables | None | One call returns every article |
 
 **Don't change** the column names (`document_id`, `pageviews`, `pageviews_prev`, `period_end`) or the `WHERE` filters. The integration reads these columns, and the 14-day filter keeps the query small.

@@ -8,12 +8,12 @@ I'd like to propose an integration that helps our shared customers' content team
 
 **The customer problem.** Editors and marketers decide what to write and update in Sanity. Their traffic numbers live in PostHog, usually in reports built by another team and organized by web address rather than by article. So simple questions like "which of my articles are losing readers?" rarely get answered.
 
-**What the integration does.** Each article in Sanity gets a **Performance** tab showing its views this week, last week, and the change. Editors also get a list of all articles ranked by change. The numbers update once a day from PostHog. Only page-level totals are shared; no visitor data leaves PostHog.
+**What the integration does.** Each article in Sanity gets a **Performance** tab showing its views this week, last week, and the change. Editors also get a list of all articles ranked by change. The numbers update from PostHog on a schedule each customer chooses, daily by default. Only page-level totals are shared; no visitor data leaves PostHog.
 
 **Why it matters to PostHog.** It puts PostHog data in front of content and marketing teams every day, a new audience for you. It costs very little to run, about one small request per customer per day. It also complements the Sanity connector you already offer, which brings content *into* PostHog. This brings performance back out.
 
 **What each side builds**
-- **Sanity does the heavy lifting.** We build and maintain the whole integration: the Performance tab, the daily update, a step-by-step guide for setting up the PostHog side (the tracking change and the report settings), and ongoing support.
+- **Sanity does the heavy lifting.** We build and maintain the whole integration: the Performance tab, the scheduled updates, a step-by-step guide for setting up the PostHog side (the tracking change and the report settings), and ongoing support.
 - **PostHog, one ask:** confirm that the report feature this relies on, currently in beta, will stay available, and share how it will be priced.
 - **PostHog, optional:** a link from your docs and a joint announcement at launch.
 - **Customers:** one small tracking change on their website, labeling each page view with its Sanity article.
