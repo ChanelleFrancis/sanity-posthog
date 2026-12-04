@@ -24,7 +24,7 @@ It costs you very little to run: about one small request per customer per day.
 - **PostHog, optional:** a link from your docs and a joint announcement at launch.
 - **Customers:** one small tracking change on their website, labeling each page view with its Sanity article.
 
-**Next step.** A pilot with three shared customers.
+**Next step.** A call to show you how it works, then a pilot with three shared customers.
 
 Best,
 [Your name]
