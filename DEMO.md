@@ -61,9 +61,23 @@ npm run sync
 
 **4:45 – Hand-off line (15s)**
 > "In production the sync runs as a scheduled Sanity Function, on a schedule each customer picks (daily by default):
-> same code, no servers for the customer.
-> The Performance tab becomes an installable plugin.
+> same code, no servers for the customer. The Performance tab becomes an installable plugin.
+> Install is a 30-minute developer task: set up PostHog from our guide, add the plugin, deploy the Function.
 > The spec covers what each side builds."
+
+## If they ask "how would a customer install this?"
+
+Two parts, because a Studio plugin can't deploy a Function:
+1. **PostHog:** follow [POSTHOG_SETUP.md](POSTHOG_SETUP.md): tag pageviews, create the Endpoint, create a read-only key.
+2. **Studio:** `npm install` the plugin, add it to `sanity.config.js`, fill in region, project and Endpoint name.
+3. **CLI (org admin):** deploy the Blueprint with their schedule, then add the PostHog key with `sanity functions env add`.
+4. **Check:** the plugin shows the last run's status ("Last sync failed: 401, check the PostHog key").
+
+> "The key never goes into the Studio or a document, only into the Function's environment. That's also why
+> the Studio can't test the connection itself: the Function reports its status and the plugin displays it."
+
+Honest gaps, if pushed: it's not one click, deploys need an org admin, and an on-demand Refresh button depends
+on whether the Studio can trigger the Function, which is still open.
 
 ## If something breaks
 

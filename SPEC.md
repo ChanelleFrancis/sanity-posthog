@@ -8,7 +8,7 @@
 
 **Who:** editors and content marketers on Sanity projects that publish web content and use PostHog.
 
-**Today:** editors decide what to update in Sanity, but traffic data lives in PostHog. It's keyed by URL, not by document, and is often owned by another team. "Which articles are losing traffic?" means a context switch, a URL-to-document lookup and often a request to an analyst.
+**Today:** editors decide what to update in Sanity, but traffic data lives in PostHog, keyed by URL and often owned by another team. "Which articles are losing traffic?" means a context switch and often a request to an analyst.
 
 **With this integration:** each article gets a **Performance** tab in the Studio showing pageviews, the previous period and the % change. A **Content performance** list ranks all articles by change.
 
@@ -28,7 +28,7 @@ flowchart LR
   S --> E["Studio<br/>Performance tab + list"]
 ```
 
-**Pattern: a scheduled sync of aggregates, not live calls from the Studio.** A live call would cost one PostHog request per article view, compete with the customer's own dashboards for rate limits, and put a PostHog key in the browser (or need a proxy). The sync costs one call per run, keeps the key server-side, and the Studio reads only Sanity.
+**Pattern: a scheduled sync of aggregates, not live calls from the Studio.** Live calls would cost a PostHog request per article view, share the customer's rate limits and put a key in the browser. The sync makes one call per run and keeps the key server-side.
 
 **Schedule: set per customer at install.** Daily by default, about an hour after PostHog's refresh, in the customer's timezone (Blueprints support `timezone`). Three things bound the choice:
 
@@ -38,7 +38,7 @@ flowchart LR
 | PostHog refresh | 15m, 30m, 1h, 6h, 12h, 1d or 7d. Match the sync to it; syncing more often re-reads the same numbers. |
 | Metric window | Whole-day windows (the POC) change once a day. Sub-daily schedules need a rolling 7×24h window. |
 
-Each run costs one PostHog call, one Function invocation, and Sanity reads and writes against the project's API quota. Changing the schedule means redeploying the Blueprint.
+Each run costs one PostHog call, one Function invocation and some Sanity API quota. Changing the schedule means redeploying.
 
 ## 3. APIs used and why
 
@@ -69,6 +69,7 @@ Each run costs one PostHog call, one Function invocation, and Sanity reads and w
 - **Separate from the article:** no edits, history entries or webhook triggers on content.
 - **One doc per article, not per day:** the count can't exceed the article count (Free plan: 10,000 docs). Trends stay in PostHog.
 - **Weak reference:** deleting an article is never blocked.
+- **Two private singletons** (dot IDs): `posthogPerformance.settings` (region, project, Endpoint name; never the key) and `posthogPerformance.status` (last run, result, error).
 - **Dates come from PostHog,** so a sync on any schedule can't mislabel the data.
 
 ## 5. Authentication and identity
@@ -79,7 +80,7 @@ Each run costs one PostHog call, one Function invocation, and Sanity reads and w
 | Sanity robot token | Created by the Blueprint at deploy; POC: project token in `.env` | Editor |
 | PostHog project token (`phc_`) | Customer's website, already there | Public, capture only |
 
-**Identity mapping** uses the document ID, not the URL: slugs change and locales multiply URLs. `drafts.` prefixes are stripped. **Fallback** for sites that can't tag events: join `$pathname` to slugs via PostHog's Sanity source. It needs per-customer URL rules and loses history on slug changes, so it's spec-only.
+**Identity mapping** uses the document ID, not the URL: slugs change and locales multiply URLs. `drafts.` prefixes are stripped. A URL-to-slug fallback is possible but needs per-customer rules and loses history on slug changes.
 
 ## 6. Failure modes, limits and caching
 
@@ -90,7 +91,6 @@ Each run costs one PostHog call, one Function invocation, and Sanity reads and w
 | 401 / 403 / 404 | Fail with a hint (key, scope, Endpoint name) |
 | `period_end` over 2 days old | Warn; write, labeled with the real date |
 | Article with no events | Doc with 0 and `changePct: null` |
-| IDs in PostHog not in Sanity | Ignored and logged |
 | Re-run | Idempotent; unchanged docs are skipped |
 
 **Caching:** PostHog's materialization is the cache; each call reads stored results. **Limits:** our query caps at 50k rows (`hasMore` flags more) · Sanity 25 mutations/s · Function timeout up to 60s.
@@ -101,20 +101,27 @@ Each run costs one PostHog call, one Function invocation, and Sanity reads and w
 - **Metrics aren't public:** IDs containing a dot [need auth to read](https://www.sanity.io/docs/content-lake/ids), even in a public dataset.
 - **No secrets in the browser or repo:** the Studio reads only Sanity; `.env` is git-ignored.
 - **Leak points:** (1) the robot token can write *all* documents; narrowing it needs custom roles (Enterprise only). (2) A personal PostHog key dies with its owner's account; move to project secret keys (beta) at GA. (3) PostHog's Sanity source copies drafts and release versions into PostHog, exposing embargoed content to PostHog users.
-- **Consent:** the property adds no personal data, but capture stays under the customer's consent setup.
 
 ## 8. Prototype vs. production
 
 | Area | Prototype | Production |
 |---|---|---|
-| Runtime | `npm run sync` on demand; dependency-free logic | Scheduled Function per customer, own robot token, alerting on failed runs |
+| Runtime | `npm run sync` on demand; dependency-free logic | Scheduled Function per customer, own robot token; writes the status doc each run |
 | Studio | Local Performance tab and list | Installable plugin with a settings screen |
 | Content | `article`, 7 vs 7 days, <50k docs | Configurable types, datasets, locales; 7 and 28 days; paginate with `hasMore` |
 | Cleanup | Orphaned metrics remain | Delete orphans on sync |
-| Endpoint | Created by hand | Same, via Sanity's [setup guide](POSTHOG_SETUP.md); plugin verifies it at install |
-| Later | | Refresh button; optional "needs attention" flag (possibly niche) |
+| Endpoint | Created by hand | Same, via Sanity's [setup guide](POSTHOG_SETUP.md); the first run's status appears in the plugin |
+| Later | | Refresh button (if the Studio can trigger the Function; unconfirmed); optional "needs attention" flag (possibly niche) |
 
 **Who builds what.** **Sanity** builds and owns the Function, the plugin, the [PostHog setup guide](POSTHOG_SETUP.md) and support; customers create the Endpoint, so Sanity never holds a PostHog key that can change anything. **PostHog's one ask:** keep Endpoints supported after beta, with clear pricing. **The customer** tags pageviews.
+
+**Install (production).** Two parts, because a Studio plugin can't deploy a Function:
+1. **PostHog:** follow the setup guide (tag pageviews, create the Endpoint, create a read-only key).
+2. **Studio:** `npm install` the plugin, add it to `sanity.config.js`, fill in the settings screen.
+3. **CLI (org admin):** deploy the Blueprint with the chosen schedule, then `sanity functions env add` the PostHog key.
+4. **Check:** the plugin shows the status doc, e.g. "Last sync failed: 401, check the PostHog key". The Studio can't test PostHog itself: it never holds the key.
+
+A developer task of about 30 minutes, not one click.
 
 **First to drop:** the settings screen (hard-code config) and the Refresh button.
 
@@ -122,11 +129,11 @@ Each run costs one PostHog call, one Function invocation, and Sanity reads and w
 
 1. **Endpoints are in beta** (free for now, pricing unknown). Confirm GA timeline and pricing with PostHog. Fallback: batch exports for warehouse customers.
 2. **Setup friction:** measure how many installs stall at creating the Endpoint. If many, create it via API, which needs a broader key.
-3. **Build the Function** on a customer-like org: it's org-scoped (explicit robot token, project and dataset), the PostHog key is added after first deploy, and JS Functions aren't bundled.
+3. **Build the Function** on a customer-like org: it's org-scoped (explicit robot token, project and dataset), the PostHog key is added after first deploy, and JS Functions aren't bundled. Confirm whether a Studio action can trigger it on demand (needed for the Refresh button).
 4. **Unique visitors:** bucketed materialization doesn't support unique counts; check standard materialization.
-5. **Validate with 3–5 customers:** is 7 days the right default, and do editors act on it?
+5. **Validate with 3–5 customers:** right default window? Do editors act on it?
 
-**Flags for Sanity Product:** scheduled Functions are org-scoped, so deploys need org admin · env vars can only be set after first deploy · schedules are fixed at deploy, so a plugin can't change them at runtime · least-privilege tokens are Enterprise-only.
+**Flags for Sanity Product:** install needs a plugin *and* a CLI deploy · scheduled Functions are org-scoped, so deploys need org admin · env vars can only be set after first deploy · schedules are fixed at deploy, so a plugin can't change them at runtime · least-privilege tokens are Enterprise-only.
 
 ---
 
