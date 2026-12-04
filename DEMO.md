@@ -19,6 +19,9 @@
 5. **Running it again changes nothing.** Unchanged records are skipped, and metrics never sit on the article itself, so there's no edit history and no webhooks firing. *(Run `npm run sync` again: `changed: 0`.)*
 
 **If a sync fails:** the Performance tab shows a warning with the reason in plain words, for example "PostHog Endpoint was not found", and says the numbers are from the last successful sync. Editors never silently see stale numbers.
+*(Show the screenshot: [docs/sync-failed.png](docs/sync-failed.png).)*
+
+![Performance tab after a failed sync](docs/sync-failed.png)
 
 **Why sync instead of calling PostHog live:** one call per run instead of one per article view, and the PostHog key stays on the server, not in the browser.
 
