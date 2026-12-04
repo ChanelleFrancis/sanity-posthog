@@ -1,6 +1,6 @@
 // The integration: PostHog Endpoint -> one contentMetrics doc per article in Sanity.
-// Used by both the scheduled Sanity Function (index.js) and the local CLI (scripts/sync.js),
-// so there is one copy of the logic. It has no dependencies: the caller passes in a Sanity client.
+// Run here by scripts/sync.js. Written with no dependencies (the caller passes in a Sanity client)
+// so the same function could run unchanged inside a scheduled Sanity Function in production.
 import { runEndpoint } from './posthog.js'
 import { buildMetricsDocs, daysBehind, hasChanged, periodEndFromRows } from './metrics.js'
 

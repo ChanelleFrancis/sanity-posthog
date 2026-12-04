@@ -60,7 +60,7 @@ npm run sync
 > put a PostHog key in the browser."
 
 **4:45 – Hand-off line (15s)**
-> "The same sync code is already packaged as a scheduled Sanity Function, tested locally; deploying it is the next step.
+> "In production the sync runs daily as a scheduled Sanity Function: same code, no servers for the customer.
 > The Performance tab becomes an installable plugin.
 > The spec covers what each side builds."
 

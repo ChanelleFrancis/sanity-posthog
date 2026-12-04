@@ -1,6 +1,6 @@
 # Sanity × PostHog: article performance in the Studio
 
-**Technical spec and R&D handoff** · Status: working prototype (POC) · Repo: this one · Demo: [DEMO.md](DEMO.md)
+**Technical spec and R&D handoff** · Status: working prototype (POC); the sync runs on demand, scheduling is specified below · Repo: this one · Demo: [DEMO.md](DEMO.md)
 
 ---
 
@@ -46,7 +46,7 @@ flowchart LR
 | **PostHog capture** `POST /batch/` | Synthetic demo traffic only | Accepts back-dated events with `historical_migration: true` |
 | **Sanity Mutations** (`@sanity/client` transactions) | Write metrics docs | Atomic batches of 100, under the 4 MB request limit |
 | **Sanity GROQ** | Read articles and existing metrics | Needed to zero-fill articles and skip unchanged docs |
-| **Sanity scheduled Functions + Blueprints** | Run the sync daily | No infrastructure for the customer to host. The robot token is managed by the blueprint. |
+| **Sanity scheduled Functions + Blueprints** (production) | Run the sync daily | No infrastructure for the customer to host. The robot token is managed by the blueprint. |
 
 ## 4. Data model
 
@@ -76,8 +76,8 @@ flowchart LR
 
 | Credential | Lives in | Access |
 |---|---|---|
-| PostHog personal API key (`phx_`) | Sanity Functions env var (`sanity functions env add`) | `endpoint:read`, one project |
-| Sanity robot token | Created by the blueprint at deploy, passed to the Function at runtime | Editor on the project |
+| PostHog personal API key (`phx_`) | Production: Sanity Functions env var (`sanity functions env add`). POC: local `.env` | `endpoint:read`, one project |
+| Sanity robot token | Production: created by the Blueprint at deploy and passed to the Function at runtime. POC: a project token in a local `.env` | Editor on the project |
 | PostHog project token (`phc_`) | Customer's website (already there) | Public; capture only |
 
 **Identity mapping** uses the **document ID**, not the URL. Slugs change, and locales and redirects multiply URLs; IDs don't. Any `drafts.` prefix is stripped. **Fallback** for sites that can't tag events: join `$pathname` to slugs via PostHog's Sanity warehouse source. It needs per-customer URL rules and loses history on slug changes, so it's spec-only.
@@ -111,7 +111,7 @@ flowchart LR
 
 | Area | Prototype | Production needs |
 |---|---|---|
-| Runtime | Scheduled Function, tested locally (`sanity functions test`); CLI for manual runs | Deployed per customer, plus alerting on failed runs |
+| Runtime | `npm run sync`, run on demand. The sync logic has no dependencies so it can move into a Function unchanged. | **Scheduled Sanity Function**, daily at 06:00 UTC (after PostHog's refresh), defined in a Blueprint with its own robot token. Deployed per customer, with alerting on failed runs. |
 | Studio | Local Studio with Performance tab and list | Installable **plugin** with a settings screen (region, project, Endpoint, document types) |
 | Content types | `article` only | Configurable types, multiple datasets and locales |
 | Metrics | Pageviews, 7 vs 7 days | **7 and 28 days** from the same call (28 catches slow decay); configurable windows |
@@ -131,7 +131,7 @@ flowchart LR
 
 1. **PostHog Endpoints are in beta** (free while in beta, pricing unknown). *Validate:* GA timeline and pricing with PostHog. *Fallback:* batch exports for warehouse customers.
 2. **Setup friction:** customers create the Endpoint by hand from the guide. Measure how many installs stall there. If many do, consider creating it via PostHog's API instead, which would need a key with more access.
-3. **Deploy the Function end to end** (deferred from the POC) on a customer-like org: robot token creation, env var after first deploy, logs. A first attempt from Windows hit npm's optional-dependency bug ([npm/cli#4828](https://github.com/npm/cli/issues/4828)) in the CLI's bundler, then a half-created stack from an interrupted `blueprints init`. Both are worth smoothing for partners.
+3. **Build and deploy the scheduled Function** on a customer-like org. Scheduled Functions are organization-scoped, so the Blueprint must define a robot token (Editor) and set the project and dataset explicitly. The PostHog key is added with `sanity functions env add` after the first deploy. JavaScript Functions aren't bundled, so the sync logic must live in the Function's folder.
 4. **Unique visitors:** PostHog's bucketed materialization doesn't support unique counts. Confirm whether standard materialization does.
 5. **Validate with 3–5 customers:** is 7 days the right default, and do editors act on the numbers?
 

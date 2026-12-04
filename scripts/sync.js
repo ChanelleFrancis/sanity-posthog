@@ -1,8 +1,8 @@
-// Run the sync locally, using the same code as the scheduled Sanity Function.
+// Run the sync. In production this would run daily as a scheduled Sanity Function (see SPEC.md).
 // Usage: node --env-file=.env scripts/sync.js [--dry-run]
 import { requireEnv } from '../src/config.js'
 import { sanityClient } from '../src/sanity.js'
-import { runSync } from '../functions/sync-content-metrics/sync.js'
+import { runSync } from '../src/sync.js'
 
 const dryRun = process.argv.includes('--dry-run')
 const env = requireEnv(

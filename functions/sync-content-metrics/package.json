@@ -1,9 +1,0 @@
-{
-  "name": "sync-content-metrics",
-  "private": true,
-  "type": "module",
-  "main": "index.js",
-  "dependencies": {
-    "@sanity/client": "^8.17.0"
-  }
-}

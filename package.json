@@ -17,9 +17,5 @@
   },
   "dependencies": {
     "@sanity/client": "^8.17.0"
-  },
-  "devDependencies": {
-    "@sanity/blueprints": "^0.38.0",
-    "@sanity/functions": "^1.12.1"
   }
 }
