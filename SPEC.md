@@ -48,7 +48,7 @@ Each customer picks how often the sync runs, at install. Three things bound the 
 | **PostHog Endpoint refresh** | 15 min, 30 min, 1 h, 6 h, 12 h, **1 day** (default) or 7 days. **Match the sync to it**: syncing more often than PostHog refreshes reads the same numbers. |
 | **Metric window** | Whole-day windows (the POC) only change once a day. Sub-daily schedules need a **rolling 7×24h window**, with `period_end` as a timestamp. |
 
-**Defaults:** daily, about an hour after PostHog's refresh, in the customer's timezone (Blueprints support a `timezone`). **Changing the schedule** means a Blueprint redeploy, so the plugin would trigger the redeploy from its settings screen. **Cost scales with frequency:** each run is one PostHog call, one Function invocation, plus Sanity reads and writes against the project's API quota.
+**Defaults:** daily, about an hour after PostHog's refresh, in the customer's timezone (Blueprints support a `timezone`). **Changing the schedule** means redeploying the Blueprint. How a plugin would let customers do that without the CLI is an open question (see the Product flags). **Cost scales with frequency:** each run is one PostHog call, one Function invocation, plus Sanity reads and writes against the project's API quota.
 
 ## 3. APIs used and why
 
