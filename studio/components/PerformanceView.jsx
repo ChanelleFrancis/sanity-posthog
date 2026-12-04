@@ -18,31 +18,37 @@ export function PerformanceView({ documentId }) {
 
   if (state.loading) return <Flex padding={5} justify="center"><Spinner /></Flex>
   if (state.error) return <Message tone="critical" text={`Couldn't load metrics: ${state.error.message}`} />
-  if (!state.metrics) return <Message text="No metrics yet. They appear after the next daily sync from PostHog." />
+  if (!state.metrics) return <Message text="No metrics yet. They appear after the next sync from PostHog." />
 
   const { pageviews, pageviewsPrevPeriod, changePct, periodEnd, dataAsOf, syncedAt } = state.metrics
   const tone = changePct == null ? 'default' : changePct < 0 ? 'critical' : 'positive'
   const change = changePct == null ? 'No baseline' : `${changePct > 0 ? '+' : ''}${changePct}%`
 
+  const date = (value) =>
+    value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+
   return (
-    <Box padding={4}>
-      <Stack space={4}>
-        <Heading size={1}>Performance</Heading>
-        <Grid columns={[1, 3]} gap={3}>
-          <Stat label="Pageviews, last 7 days" value={pageviews} />
-          <Stat label="Previous 7 days" value={pageviewsPrevPeriod} />
-          <Card padding={4} radius={2} border>
-            <Stack space={3}>
-              <Text size={1} muted>Change</Text>
-              <Flex><Badge tone={tone} fontSize={3} padding={2}>{change}</Badge></Flex>
-            </Stack>
-          </Card>
+    <Box padding={[4, 5]} style={{ maxWidth: 760 }}>
+      <Stack space={5}>
+        <Stack space={3}>
+          <Heading size={2}>Performance</Heading>
+          <Text size={1} muted>Pageviews from PostHog for the 7 days ending {periodEnd}</Text>
+        </Stack>
+
+        <Grid columns={[1, 1, 3]} gap={4}>
+          <Stat label="Last 7 days" value={(pageviews ?? 0).toLocaleString()} />
+          <Stat label="Previous 7 days" value={(pageviewsPrevPeriod ?? 0).toLocaleString()} />
+          <Stat label="Change" value={<Badge tone={tone} fontSize={2} padding={3} radius={2}>{change}</Badge>} />
         </Grid>
-        <Text size={1} muted>
-          Source: PostHog · Week ending {periodEnd}
-          {dataAsOf && ` · Data as of ${new Date(dataAsOf).toLocaleString()}`}
-          {' · '}Last synced {new Date(syncedAt).toLocaleString()}
-        </Text>
+
+        <Card padding={4} radius={2} tone="transparent" border>
+          <Stack space={4}>
+            <Detail label="Source" value="PostHog" />
+            <Detail label="Week ending" value={periodEnd} />
+            <Detail label="Data as of" value={date(dataAsOf)} />
+            <Detail label="Last synced" value={date(syncedAt)} />
+          </Stack>
+        </Card>
       </Stack>
     </Box>
   )
@@ -50,12 +56,21 @@ export function PerformanceView({ documentId }) {
 
 function Stat({ label, value }) {
   return (
-    <Card padding={4} radius={2} border>
-      <Stack space={3}>
-        <Text size={1} muted>{label}</Text>
-        <Heading size={3}>{(value ?? 0).toLocaleString()}</Heading>
+    <Card padding={4} radius={3} border>
+      <Stack space={4}>
+        <Text size={1} weight="medium" muted>{label}</Text>
+        {typeof value === 'string' ? <Heading size={4}>{value}</Heading> : <Flex>{value}</Flex>}
       </Stack>
     </Card>
+  )
+}
+
+function Detail({ label, value }) {
+  return (
+    <Flex gap={4} justify="space-between">
+      <Text size={1} muted>{label}</Text>
+      <Text size={1}>{value}</Text>
+    </Flex>
   )
 }
 
