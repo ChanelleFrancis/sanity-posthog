@@ -18,11 +18,13 @@
    - The browser only reads Sanity. It never calls PostHog or sees a PostHog key.
 5. **Running it again changes nothing.** Unchanged records are skipped, and metrics never sit on the article itself, so there's no edit history and no webhooks firing. *(Run `npm run sync` again: `changed: 0`.)*
 
+**If a sync fails:** the Performance tab shows a warning with the reason in plain words, for example "PostHog Endpoint was not found", and says the numbers are from the last successful sync. Editors never silently see stale numbers.
+
 **Why sync instead of calling PostHog live:** one call per run instead of one per article view, and the PostHog key stays on the server, not in the browser.
 
 ## What's left for R&D
 
-1. **Run the sync automatically** as a scheduled Sanity Function, on a cadence each customer sets. Save each run's result so the Studio shows failures ("Last sync failed: check the key").
+1. **Run the sync automatically** as a scheduled Sanity Function, on a cadence each customer sets.
 2. **Turn the Studio tab into an installable plugin** with a settings screen for the customer's PostHog details.
 3. **Confirm with PostHog** that Endpoints stay available after beta, and how they'll be priced. Then pilot with 3 customers.
 

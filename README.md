@@ -48,6 +48,8 @@ npm run sync
 
 This writes one metrics document per article into Sanity. Run it again and it reports `changed: 0`, because nothing changed.
 
+If a sync fails (for example the Endpoint doesn't exist), the terminal says what to check, and the Performance tab shows a warning until the next successful sync.
+
 **5. Open the Studio**
 
 First, in [sanity.io/manage](https://www.sanity.io/manage) → **API → CORS origins**, add `http://localhost:3333` with **Allow credentials** ticked. Then:
@@ -64,7 +66,7 @@ Open http://localhost:3333. Each article has a **Performance** tab, and **Conten
 
 ## What's next
 
-1. Run the sync automatically as a scheduled Sanity Function, and show failed syncs in the Studio.
+1. Run the sync automatically as a scheduled Sanity Function.
 2. Turn the Studio tab into an installable plugin with a settings screen.
 3. Confirm pricing with PostHog, then pilot with 3 customers.
 

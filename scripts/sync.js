@@ -20,6 +20,7 @@ try {
   })
   console.log(`Wrote ${written} contentMetrics docs to Sanity.`)
 } catch (error) {
-  console.error(error.message)
+  console.error(`Sync failed: ${error.message}`)
+  if (error.details) console.error(`Details: ${error.details}`)
   process.exit(1)
 }

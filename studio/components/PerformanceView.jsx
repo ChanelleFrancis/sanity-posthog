@@ -6,30 +6,55 @@ import { Badge, Box, Card, Flex, Grid, Heading, Spinner, Stack, Text } from '@sa
 // which the sync wrote. No PostHog call and no key in the browser.
 export function PerformanceView({ documentId }) {
   const client = useClient({ apiVersion: '2025-02-19' })
-  const [state, setState] = useState({ loading: true, metrics: null, error: null })
+  const [state, setState] = useState({ loading: true, metrics: null, status: null, error: null })
 
   useEffect(() => {
     const id = `contentMetrics.${documentId.replace(/^drafts\./, '')}`
     client
-      .fetch('*[_id == $id][0]', { id })
-      .then((metrics) => setState({ loading: false, metrics, error: null }))
-      .catch((error) => setState({ loading: false, metrics: null, error }))
+      // The article's metrics, plus the result of the most recent sync run.
+      .fetch('{ "metrics": *[_id == $id][0], "status": *[_id == "posthogPerformance.status"][0] }', { id })
+      .then(({ metrics, status }) => setState({ loading: false, metrics, status, error: null }))
+      .catch((error) => setState({ loading: false, metrics: null, status: null, error }))
   }, [client, documentId])
+
+  const date = (value) =>
+    value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—'
 
   if (state.loading) return <Flex padding={5} justify="center"><Spinner /></Flex>
   if (state.error) return <Message tone="critical" text={`Couldn't load metrics: ${state.error.message}`} />
-  if (!state.metrics) return <Message text="No metrics yet. They appear after the next sync from PostHog." />
+
+  // Shown when the latest sync failed, so editors know the numbers may be out of date.
+  const syncWarning = state.status && state.status.ok === false && (
+    <Card padding={4} radius={2} tone="caution" border>
+      <Stack gap={3}>
+        <Text size={1} weight="semibold">The last sync from PostHog failed ({date(state.status.at)})</Text>
+        <Text size={1}>{state.status.message}</Text>
+        {state.metrics && <Text size={1} muted>The numbers below are from the last successful sync.</Text>}
+      </Stack>
+    </Card>
+  )
+
+  if (!state.metrics) {
+    return (
+      <Box padding={[4, 5]} style={{ maxWidth: 760 }}>
+        <Stack gap={4}>
+          {syncWarning}
+          <Card padding={4} radius={2} border>
+            <Text size={1}>No metrics yet. They appear after the next sync from PostHog.</Text>
+          </Card>
+        </Stack>
+      </Box>
+    )
+  }
 
   const { pageviews, pageviewsPrevPeriod, changePct, periodEnd, dataAsOf, syncedAt } = state.metrics
   const tone = changePct == null ? 'default' : changePct < 0 ? 'critical' : 'positive'
   const change = changePct == null ? 'No baseline' : `${changePct > 0 ? '+' : ''}${changePct}%`
 
-  const date = (value) =>
-    value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—'
-
   return (
     <Box padding={[4, 5]} style={{ maxWidth: 760 }}>
       <Stack gap={5}>
+        {syncWarning}
         <Stack gap={3}>
           <Heading size={2}>Performance</Heading>
           <Text size={1} muted>Pageviews from PostHog for the 7 days ending {periodEnd}</Text>

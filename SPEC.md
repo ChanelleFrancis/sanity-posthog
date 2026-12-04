@@ -89,6 +89,9 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 | Data is more than 2 days old | Warn, and still write it with its real date |
 | Article has no traffic | Show 0, with no % change |
 | Sync runs twice | Nothing changes; unchanged docs are skipped |
+| PostHog unreachable or slow | Retry once; give up after 30 seconds |
+
+**Editors see failures:** every run saves its result to a private status doc (`posthogPerformance.status`). When the last run failed, the Performance tab shows a warning with the reason in plain words (for example "PostHog Endpoint was not found") and notes that the numbers are from the last successful sync.
 
 **Limits:** one PostHog call per run is far inside its limit of 240 a minute. Sanity allows 25 writes a second. No caching is needed: the Studio only reads Sanity.
 
@@ -111,10 +114,9 @@ The saved query returns one row per article: pageviews for the last 7 days, the 
 | Sync | Run by hand (`npm run sync`) | Scheduled Sanity Function |
 | Studio | Local Performance tab | Installable plugin with a settings screen |
 | Content | `article` only | Any content type |
-| Failures | Shown in the terminal | Shown in the Studio ("Last sync failed: check the key") |
 
 **Build next:**
-1. Deploy the sync as a scheduled Function, and save each run's result so the Studio can show failures.
+1. Deploy the sync as a scheduled Function.
 2. Turn the Studio tab into a plugin with a settings screen.
 3. Confirm pricing with PostHog, then pilot with 3 customers.
 
