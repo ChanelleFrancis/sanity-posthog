@@ -1,6 +1,6 @@
 // Pure functions (no network) that turn Endpoint rows into Sanity documents.
 
-// dataAsOf is included so a new PostHog refresh is written even if the numbers match.
+// dataAsOf is included so a newer PostHog result is written even if the numbers match.
 const METRIC_FIELDS = ['pageviews', 'pageviewsPrevPeriod', 'changePct', 'periodEnd', 'dataAsOf']
 
 // The metrics doc for an article always has the same _id, so every sync
@@ -19,7 +19,7 @@ export function changePct(current, previous) {
   return Math.round(((current - previous) / previous) * 1000) / 10
 }
 
-// The date the data covers comes from PostHog (computed at its last refresh),
+// The date the data covers comes from PostHog,
 // never from the sync's own clock, so a late or early sync can't mislabel data.
 export function periodEndFromRows(rows) {
   const dates = new Set(rows.map((row) => String(row.period_end ?? '').slice(0, 10)))
@@ -30,7 +30,7 @@ export function periodEndFromRows(rows) {
 }
 
 // Whole days between the last day PostHog counted and today (UTC).
-// With a daily refresh this is normally 1 or 2; more means the refresh is behind.
+// Normally 1 (yesterday); more means PostHog returned older results.
 export function daysBehind(periodEnd, now = new Date()) {
   const today = Date.parse(now.toISOString().slice(0, 10))
   return Math.round((today - Date.parse(periodEnd)) / 86_400_000)

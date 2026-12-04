@@ -6,7 +6,7 @@ so performance sits next to the content.
 
 ```
 Website ──pageviews tagged with sanity_document_id──▶ PostHog
-PostHog Endpoint (pre-computed daily) ──1 API call──▶ sync (npm run sync)
+PostHog Endpoint ──1 API call──▶ sync (npm run sync)
 sync ──createOrReplace contentMetrics.<articleId>──▶ Sanity ──▶ Studio Performance tab
 ```
 
@@ -61,8 +61,6 @@ Give PostHog a few minutes to ingest the events.
 
 1. Open the SQL editor, paste `posthog/sanity_content_metrics.sql`, and run it to check you get one row per article.
 2. Save it as an **Endpoint** named `sanity_content_metrics`.
-3. Turn on **materialization** with a **1 day** refresh. Without this, every call runs the query live
-   under PostHog's standard API limits.
 
 **3. Sync and view**
 
@@ -118,10 +116,9 @@ One document per article, always with the same id, so each sync replaces it:
 ## Behaviour worth knowing
 
 - **One PostHog call per sync**, using the Endpoints API, not the ad-hoc Query API.
-- **Dates come from PostHog.** `periodEnd` is the last day PostHog counted at its last refresh, not the
+- **Dates come from PostHog.** `periodEnd` is the last day PostHog counted, not the
   day the sync ran, so the label is always accurate. The sync warns if that date is more than 2 days old.
-- **On demand:** `npm run sync` can be run at any time. It re-reads PostHog's latest pre-computed result,
-  so it won't show newer numbers than PostHog's last refresh.
+- **On demand:** `npm run sync` can be run at any time.
 - **Articles with no traffic** still get a doc with `0` pageviews.
 - **If the Endpoint returns no rows**, the sync stops and writes nothing; that usually means tracking broke.
 - **Errors:** a 429 or 5xx is retried once (honouring `Retry-After`); 401/403/404 stop with a hint.
@@ -144,7 +141,7 @@ safety checks and skip-unchanged), Sanity metrics docs, Studio tab and ranked li
 |---|---|---|
 | Refresh button | Lets an editor trigger a sync from the Studio | Unconfirmed whether the Studio can trigger a Function on demand |
 | "Needs attention" flag | Labels articles that cross a rule, e.g. down 30% with 100+ views | Each customer would want a different rule. The ranked list already puts drops first. |
-| Unique visitors | Counts people, not just pageviews | Needs confirmation that PostHog's Endpoint materialization supports unique counts |
+| Unique visitors | Counts people, not just pageviews | A heavier query; needs checking on a high-traffic site |
 | Other content types | Performance tabs on posts, landing pages and docs, not just `article` | One type proves the flow. PostHog needs no change, only the plugin settings and the sync's query. |
 
 ## Cleaning up

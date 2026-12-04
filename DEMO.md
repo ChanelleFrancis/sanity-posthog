@@ -5,7 +5,7 @@ Goal: show the full flow (PostHog → Sanity → editor) live, and make one desi
 ## The day before
 
 PostHog data was seeded for **19 Nov – 2 Dec 2026**. "Last 7 days" moves with the calendar, so top it up
-the **day before the review**, which gives PostHog's daily refresh time to pick it up:
+the **day before the review**:
 
 ```bash
 npm run seed:posthog -- --days N   # N = number of days since 3 Dec 2026
@@ -29,8 +29,8 @@ Then check:
 **0:30 – PostHog (60s)**
 - Show one `$pageview` event with the `sanity_document_id` property.
   > "The one change on the customer's site: tag pageviews with the Sanity document ID. Slugs change, IDs don't."
-- Show the `sanity_content_metrics` Endpoint: the SQL and the **1 day** materialization.
-  > "PostHog pre-computes this once a day. We never run ad-hoc queries against the customer's PostHog."
+- Show the `sanity_content_metrics` Endpoint: the SQL.
+  > "A saved query the customer owns. One call returns every article, with a key that can only read this Endpoint."
 
 **1:30 – The sync (60s)**
 ```bash
@@ -85,5 +85,5 @@ on whether the Studio can trigger the Function, which is still open.
 |---|---|---|
 | PostHog 401 | Key or scope | Switch to screenshots; "the key needs only `endpoint:read`" |
 | "Endpoint returned no rows" | No events in the last 14 days | "That's the safety check: it refuses to zero everything out." Show screenshots. |
-| Warning: data covers up to an older date | PostHog refresh behind | "That's the staleness warning working." Continue. |
+| Warning: data covers up to an older date | PostHog returned older results | "That's the staleness warning working." Continue. |
 | Studio won't log in | CORS origin missing | Show the screenshots; the sync output in the terminal still proves the flow |

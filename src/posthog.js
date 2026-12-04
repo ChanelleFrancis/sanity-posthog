@@ -42,8 +42,8 @@ export async function sendBatch({ ingestHost, projectToken, events }) {
   })
 }
 
-// Run the pre-computed Endpoint. Returns its rows as plain objects, plus PostHog's
-// last_refresh: when it last computed this result (null if not provided).
+// Run the Endpoint. Returns its rows as plain objects, plus PostHog's
+// last_refresh: when it computed this result (null if not provided).
 export async function runEndpoint({ host, projectId, endpointName, personalApiKey }) {
   const url = `${host}/api/environments/${projectId}/endpoints/${endpointName}/run`
   const json = await postJson(url, {}, { Authorization: `Bearer ${personalApiKey}` })

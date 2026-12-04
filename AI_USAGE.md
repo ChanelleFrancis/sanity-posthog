@@ -6,7 +6,7 @@ I used **Claude Code** (Anthropic) throughout. It shortlisted partners, read and
 
 | AI did | What happened | Lesson |
 |---|---|---|
-| Designed the sync on PostHog's ad-hoc **Query API** | I ruled it out, so we switched to pre-computed **Endpoints** with higher limits and a narrower key scope | AI optimized for "works", not for the partner's intended use |
+| Designed the sync on PostHog's ad-hoc **Query API** | I ruled it out, so we switched to **Endpoints**: a saved query with a narrower key scope | AI optimized for "works", not for the partner's intended use |
 | Concluded "no integration exists" | I found PostHog's existing **Sanity → PostHog** source; it had only searched one direction. That became our positioning. | Check both sides of an integration |
 | Labeled metrics with the **sync's own date** | My question about mismatched schedules exposed it. PostHog now supplies `period_end`. | A plausible line of code would have shown stale data as fresh |
 | Blamed my **PostHog key** for a 401 and had me re-enter it | PostHog showed the key as "never used". The real cause was Node's `fetch` ignoring the sandbox proxy. | It blamed my input before testing its own environment |

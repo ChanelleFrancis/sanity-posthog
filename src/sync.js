@@ -4,11 +4,11 @@
 import { runEndpoint } from './posthog.js'
 import { buildMetricsDocs, daysBehind, hasChanged, periodEndFromRows } from './metrics.js'
 
-const MAX_DAYS_BEHIND = 2 // daily refresh => normally 1-2 days; more means PostHog's refresh is stuck
+const MAX_DAYS_BEHIND = 2 // normally 1 (yesterday); more means PostHog returned older results
 const BATCH_SIZE = 100 // docs per transaction, well under the 4 MB mutation limit
 
 export async function runSync({ posthog, client, log = console }) {
-  // 1. One call to PostHog: pre-computed pageviews per Sanity document.
+  // 1. One call to PostHog: pageviews per Sanity document.
   const { rows, lastRefresh } = await runEndpoint(posthog)
 
   // Zero rows almost always means tracking broke, not that nobody visited anything.
@@ -21,7 +21,7 @@ export async function runSync({ posthog, client, log = console }) {
   const periodEnd = periodEndFromRows(rows)
   const behind = daysBehind(periodEnd)
   if (behind > MAX_DAYS_BEHIND) {
-    log.warn(`Warning: PostHog data only covers up to ${periodEnd} (${behind} days ago). Is the Endpoint's materialization refreshing?`)
+    log.warn(`Warning: PostHog data only covers up to ${periodEnd} (${behind} days ago). Check the Endpoint in PostHog.`)
   }
 
   // 2. Read the published articles and their current metrics docs from Sanity.

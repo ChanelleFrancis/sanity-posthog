@@ -24,7 +24,7 @@
 
 ```mermaid
 flowchart LR
-  W["Website<br/>$pageview + sanity_document_id"] --> P["PostHog Endpoint<br/>pre-computed on a schedule"]
+  W["Website<br/>$pageview + sanity_document_id"] --> P["PostHog Endpoint<br/>saved query"]
   P -- "1 API call per run" --> F["Scheduled Sanity Function<br/>customer-set schedule"]
   F -- "changed docs only" --> S[("Sanity dataset<br/>1 contentMetrics doc per article")]
   S --> E["Studio<br/>Performance tab + list"]
@@ -32,12 +32,11 @@ flowchart LR
 
 **Pattern: a scheduled sync of aggregates, not live calls from the Studio.** Live calls would cost a PostHog request per article view, share the customer's rate limits and put a key in the browser. The sync makes one call per run and keeps the key server-side.
 
-**Schedule: set per customer at install.** Daily by default, about an hour after PostHog's refresh, in the customer's timezone (Blueprints support `timezone`). Three things bound the choice:
+**Schedule: set per customer at install.** Daily by default, in the customer's timezone (Blueprints support `timezone`). Two things bound the choice:
 
 | Constraint | Effect |
 |---|---|
 | Sanity plan | Scheduled Functions run at most daily (Free), hourly (Growth), every minute (Enterprise) |
-| PostHog refresh | 15m, 30m, 1h, 6h, 12h, 1d or 7d. Match the sync to it; syncing more often re-reads the same numbers. |
 | Metric window | Whole-day windows (the POC) change once a day. Sub-daily schedules need a rolling 7×24h window. |
 
 Each run costs one PostHog call, one Function invocation and some Sanity API quota. Changing the schedule means redeploying.
@@ -46,7 +45,7 @@ Each run costs one PostHog call, one Function invocation and some Sanity API quo
 
 | API | Used for | Why |
 |---|---|---|
-| **PostHog Endpoints** `POST /api/environments/{id}/endpoints/{name}/run` | Read per-article pageviews | Pre-computed saved query. Higher limits (1,200/min, 10 concurrent) and the key needs only `endpoint:read`. *Rejected:* the Query API (PostHog calls it "not an export mechanism"; 240/min, 3 concurrent), batch exports (warehouse targets only) and webhooks (one call per event). |
+| **PostHog Endpoints** `POST /api/environments/{id}/endpoints/{name}/run` | Read per-article pageviews | A saved query the customer owns and can inspect in PostHog. One call returns every article, and the key needs only `endpoint:read`. *Rejected:* the Query API (PostHog calls it "not an export mechanism", and it needs a broader key), batch exports (warehouse targets only) and webhooks (one call per event). |
 | **PostHog capture** `POST /batch/` | Demo traffic only | Accepts back-dated events (`historical_migration`) |
 | **Sanity Mutations** | Write metrics docs | Transactions of 100, well under 4 MB per request |
 | **Sanity GROQ** | Read articles and existing metrics | Zero-fill articles, skip unchanged docs |
@@ -95,7 +94,7 @@ Each run costs one PostHog call, one Function invocation and some Sanity API quo
 | Article with no events | Doc with 0 and `changePct: null` |
 | Re-run | Idempotent; unchanged docs are skipped |
 
-**Caching:** PostHog's materialization is the cache; each call reads stored results. **Limits:** our query caps at 50k rows (`hasMore` flags more) · Sanity 25 mutations/s · Function timeout up to 60s.
+**Caching:** none needed. Each run is one query, far inside PostHog's API limits (240/min); the Studio reads only Sanity. **Limits:** our query caps at 50k rows (`hasMore` flags more) · Sanity 25 mutations/s · Function timeout up to 60s.
 
 ## 7. Security and privacy
 
@@ -140,11 +139,11 @@ About 30 minutes for a developer.
 1. **Endpoints are in beta** (free, pricing unknown). Confirm GA and pricing. Fallback: batch exports for warehouse customers.
 2. **Setup friction:** measure how many installs stall at creating the Endpoint. If many, create it via API, which needs a broader key.
 3. **The Function** is org-scoped (explicit robot token, project, dataset) and JS Functions aren't bundled. Can a Studio action trigger it on demand (Refresh button)?
-4. **Unique visitors:** bucketed materialization doesn't support unique counts; check standard materialization.
+4. **Unique visitors:** a heavier query; check run time on a high-traffic site.
 5. **Validate with 3–5 customers:** right default window? Do editors act on it?
 
 **Flags for Sanity Product:** install needs a plugin *and* a CLI deploy · scheduled Functions are org-scoped, so deploys need org admin · env vars can only be set after first deploy · schedules are fixed at deploy, so a plugin can't change them at runtime · least-privilege tokens are Enterprise-only.
 
 ---
 
-**Docs:** PostHog [Endpoints](https://posthog.com/docs/endpoints), [materialization](https://posthog.com/docs/endpoints/materialization.md), [rate limits](https://posthog.com/docs/endpoints/rate-limits), [queries](https://posthog.com/docs/api/queries), [capture](https://posthog.com/docs/api/capture), [batch exports](https://posthog.com/docs/data-pipelines/batch-exports), [Sanity source](https://posthog.com/docs/data-pipelines/sources/sanity). Sanity [Functions](https://www.sanity.io/docs/compute-and-ai/functions-introduction), [scheduled Functions](https://www.sanity.io/docs/functions/scheduled-function-quickstart), [env vars](https://www.sanity.io/docs/functions/function-env-vars), [robot tokens](https://www.sanity.io/docs/functions/robot-tokens-with-functions), [limits](https://www.sanity.io/docs/content-lake/technical-limits), [IDs](https://www.sanity.io/docs/content-lake/ids), [roles](https://www.sanity.io/docs/user-guides/roles).
+**Docs:** PostHog [Endpoints](https://posthog.com/docs/endpoints), [queries](https://posthog.com/docs/api/queries), [capture](https://posthog.com/docs/api/capture), [batch exports](https://posthog.com/docs/data-pipelines/batch-exports), [Sanity source](https://posthog.com/docs/data-pipelines/sources/sanity). Sanity [Functions](https://www.sanity.io/docs/compute-and-ai/functions-introduction), [scheduled Functions](https://www.sanity.io/docs/functions/scheduled-function-quickstart), [env vars](https://www.sanity.io/docs/functions/function-env-vars), [robot tokens](https://www.sanity.io/docs/functions/robot-tokens-with-functions), [limits](https://www.sanity.io/docs/content-lake/technical-limits), [IDs](https://www.sanity.io/docs/content-lake/ids), [roles](https://www.sanity.io/docs/user-guides/roles).
