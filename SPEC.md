@@ -120,7 +120,10 @@ flowchart LR
 | Endpoint setup | Pasted SQL in PostHog UI | Created via PostHog API during install |
 | Later features | | **Refresh button** (Studio-to-Function invocation), optional **"needs attention" flag** (opinionated, possibly niche) |
 
-**Who builds what.** PostHog owns the data contract: the Endpoint template, tracking docs and server-to-server keys. The Sanity package (Function and Studio plugin) starts as a reference integration from Sanity Partner Solutions, then ships under PostHog on Sanity's plugin directory. **First to drop if time is short:** the settings screen (hard-code config) and the Refresh button.
+**Who builds what.**
+- **Sanity builds and owns** the integration: the scheduled Function, the Studio plugin, install and setup, and support.
+- **PostHog's part is small:** an Endpoint template customers can enable (or creation via API at install), docs for tagging `sanity_document_id`, and Endpoints staying supported with clear pricing. Nice to have: project secret keys reaching general availability.
+- **The customer** tags their pageviews. **First to drop if time is short:** the settings screen (hard-code config) and the Refresh button.
 
 ## 9. Open questions, risks and next validations
 
