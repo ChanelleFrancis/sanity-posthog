@@ -132,10 +132,25 @@ One document per article, always with the same id, so each sync replaces it:
 - **Errors:** a 429 or 5xx is retried once (honouring `Retry-After`); 401/403/404 stop with a hint.
 - **Metrics never touch the article itself**, so the sync doesn't trigger article webhooks or edit history.
 
-## POC limits
+## Scope: what's built, what I cut, what's next
 
-The sync runs on demand (`npm run sync`). In production it would run as a scheduled Sanity Function, on a schedule each customer picks (daily by default);
-the spec describes how. The Studio is only for local viewing, and there's no monitoring.
+**Built:** the full path from tagged pageviews to a Performance tab in the Studio. PostHog Endpoint, sync (with
+safety checks and skip-unchanged), Sanity metrics docs, Studio tab and ranked list, tests.
+
+**Cut, and why:**
+
+| Cut | Why |
+|---|---|
+| Deployed scheduled Function | The sync logic is the hard part and is built to move into a Function unchanged. Deploying adds org setup, not new evidence. The spec covers it. |
+| Packaged Studio plugin and settings screen | Packaging, not new behaviour. The local Studio shows the same UI. |
+| Status doc (last run, errors shown in the Studio) | Production monitoring; specified in the spec. |
+| "Needs attention" flag and scoring | Opinionated and possibly niche; raw change % is enough to validate the idea. |
+| 28-day window, unique visitors, other content types | Extensions of the same query; listed in the spec. |
+
+**Next, in order:**
+1. Deploy the sync as a scheduled Function on a customer-like org and add the status doc.
+2. Package the Studio plugin with its settings screen.
+3. Confirm Endpoints' post-beta pricing with PostHog, then pilot with 3 customers.
 
 ## Cleaning up
 

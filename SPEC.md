@@ -14,9 +14,11 @@
 
 **Why this one:** **reach**, because almost every Sanity customer with a website has this problem. **A real gap**: PostHog's [Sanity source](https://posthog.com/docs/data-pipelines/sources/sanity) imports content into PostHog, but nothing brings performance back to editors. **Low adoption cost**: one extra property on pageviews customers already send.
 
+**Considered and dropped:** Google Search Console, because there was no real site with its data to demo honestly. PostHog has a free tier and accepts test traffic.
+
 **Why PostHog would want it:** retention (editors depend on the tab daily, so PostHog is harder to replace), a repeatable paid workload for Endpoints once out of beta, and PostHog data in front of content teams. It adds no new events, so the value to PostHog is retention and reach, not usage revenue.
 
-**Success:** the share of installs where editors open the Performance tab weekly, and the time from a traffic drop to an article edit.
+**Success:** editors opening the tab weekly, and a shorter time from traffic drop to article edit.
 
 ## 2. Architecture and data flow
 
