@@ -106,7 +106,7 @@ Each run costs one PostHog call, one Function invocation and some Sanity API quo
 
 ## 8. Prototype vs. production
 
-**Built:** the full path, tagged pageviews to Studio tab, with tests.
+**Built:** the full path, tagged pageviews to Studio tab.
 
 | Area | Prototype | Production |
 |---|---|---|

@@ -135,7 +135,7 @@ One document per article, always with the same id, so each sync replaces it:
 ## Scope: what's built and what's next
 
 **Built:** the full path from tagged pageviews to a Performance tab in the Studio. PostHog Endpoint, sync (with
-safety checks and skip-unchanged), Sanity metrics docs, Studio tab and ranked list, tests.
+safety checks and skip-unchanged), Sanity metrics docs, Studio tab and ranked list.
 
 **Next, in order:**
 1. Deploy the sync as a scheduled Sanity Function on a customer-like org, with a status document so failures show in the Studio
